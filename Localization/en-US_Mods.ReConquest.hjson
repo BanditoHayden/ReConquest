@@ -1,0 +1,207 @@
+Items: {
+	DarkDawn: {
+		DarkDawnDeathMessage: Mods.ReConquest.Items.DarkDawn.DarkDawnDeathMessage
+		DarkDawnDamage: Mods.ReConquest.Items.DarkDawn.DarkDawnDamage
+		Tooltip: ""
+		DisplayName: Dark Dawn
+	}
+
+	FloweringSun: {
+		Tooltip: ""
+		DisplayName: Flowering Sun
+	}
+
+	EmeraldSlate: {
+		Tooltip: ""
+		DisplayName: Emerald Slate
+	}
+
+	WindSong: {
+		Tooltip: ""
+		DisplayName: Wind Song
+	}
+
+	GloriousLauncher: {
+		Tooltip: ""
+		DisplayName: Glorious Launcher
+	}
+
+	DesertDandelion: {
+		Tooltip: ""
+		DisplayName: Desert Dandelion
+	}
+
+	Armored: {
+		Tooltip: ""
+		DisplayName: Armored
+	}
+
+	AnubisCannon: {
+		Tooltip: ""
+		DisplayName: Anubis Cannon
+	}
+
+	Petal: {
+		Tooltip: ""
+		DisplayName: Petal
+	}
+
+	GloriousSpear: {
+		Tooltip: ""
+		DisplayName: Glorious Spear
+	}
+
+	AnubisHammer: {
+		Tooltip: ""
+		DisplayName: Anubis Hammer
+	}
+
+	GloriousScepter: {
+		Tooltip: ""
+		DisplayName: Glorious Scepter
+	}
+
+	CRTGun: {
+		Tooltip: ""
+		DisplayName: C R T Gun
+	}
+
+	BombingStaff: {
+		Tooltip: ""
+		DisplayName: Bombing Staff
+	}
+
+	AnubisStaff: {
+		Tooltip: ""
+		DisplayName: Anubis Staff
+	}
+
+	QueenTrophyItem: {
+		Tooltip: ""
+		DisplayName: Queen Trophy Item
+	}
+
+	QueenRelicItem: {
+		Tooltip: ""
+		DisplayName: Queen Relic Item
+	}
+
+	EnchantedSandstoneWallItem: {
+		Tooltip: ""
+		DisplayName: Enchanted Sandstone Wall Item
+	}
+
+	EnchantedSandstoneItem: {
+		Tooltip: ""
+		DisplayName: Enchanted Sandstone Item
+	}
+
+	DandukeTrophy: {
+		Tooltip: ""
+		DisplayName: Danduke Trophy
+	}
+
+	DandukeRelic: {
+		Tooltip: ""
+		DisplayName: Danduke Relic
+	}
+
+	ItemTransfer1: {
+		Tooltip: ""
+		DisplayName: Item Transfer1
+	}
+
+	QueenBag: {
+		Tooltip: ""
+		DisplayName: Queen Bag
+	}
+
+	DandukeBossBag: {
+		Tooltip: ""
+		DisplayName: Danduke Boss Bag
+	}
+
+	AnubisBossBag: {
+		Tooltip: ""
+		DisplayName: Anubis Boss Bag
+	}
+
+	DandukeMask: {
+		Tooltip: ""
+		DisplayName: Danduke Mask
+	}
+
+	WindGrass: {
+		Tooltip: ""
+		DisplayName: Wind Grass
+	}
+}
+
+Tiles.QueenLarva2.MapEntry: Queen Larva2
+
+Biomes: {
+	DarkDawnBiome: {
+		TownNPCDialogueName: the Dark Dawn Biome
+		DisplayName: Dark Dawn Biome
+	}
+}
+
+Projectiles: {
+	HealingSun.DisplayName: Healing Sun
+	FloweringSunSentry.DisplayName: Flowering Sun Sentry
+	EmeraldWallSharp.DisplayName: Emerald Wall Sharp
+	EmeraldWall.DisplayName: Emerald Wall
+	WindArrow.DisplayName: Wind Arrow
+	DandelionBullet.DisplayName: Dandelion Bullet
+	Dandelion.DisplayName: Dandelion
+	BoomDandelion.DisplayName: Boom Dandelion
+	AnubisCannonProj.DisplayName: Anubis Cannon Proj
+	AntlionRocket.DisplayName: Antlion Rocket
+	PetalBoomerang6.DisplayName: Petal Boomerang6
+	PetalBoomerang5.DisplayName: Petal Boomerang5
+	PetalBoomerang4.DisplayName: Petal Boomerang4
+	PetalBoomerang3.DisplayName: Petal Boomerang3
+	PetalBoomerang2.DisplayName: Petal Boomerang2
+	PetalBoomerang.DisplayName: Petal Boomerang
+	GloriousSpearProj.DisplayName: Glorious Spear Proj
+	AnubisHammerShadow.DisplayName: Anubis Hammer Shadow
+	AnubisHammerProj.DisplayName: Anubis Hammer Proj
+	ScepterProjectile.DisplayName: Scepter Projectile
+	Rune3.DisplayName: Rune3
+	Rune2.DisplayName: Rune2
+	Rune1.DisplayName: Rune1
+	ManaBoom.DisplayName: Mana Boom
+	ManaBomb.DisplayName: Mana Bomb
+	CRTBlast.DisplayName: C R T Blast
+	BoomY.DisplayName: Boom Y
+	BoomX.DisplayName: Boom X
+	BombStaffProj.DisplayName: Bomb Staff Proj
+	AnubisStaffProj1.DisplayName: Anubis Staff Proj1
+	SuperSeedBomb.DisplayName: Super Seed Bomb
+	SeedBomb.DisplayName: Seed Bomb
+	SandFall.DisplayName: Sand Fall
+	SandExplosion.DisplayName: Sand Explosion
+	HelixSand.DisplayName: Helix Sand
+	FloralSpit.DisplayName: Floral Spit
+	DangerousDandelion.DisplayName: Dangerous Dandelion
+	Boom_.DisplayName: Boom_
+	DarkDawnProjEclipseFire.DisplayName: Dark Dawn Proj Eclipse Fire
+	DarkDawnProjFuckingSun.DisplayName: Dark Dawn Proj Fucking Sun
+}
+
+NPCs: {
+	DandukeBoss.DisplayName: Danduke Boss
+	AntlionQueen.DisplayName: Antlion Queen
+}
+
+Buffs: {
+	Lag: {
+		Description: Mods.ReConquest.Buffs.Lag.Description
+		DisplayName: Lag
+	}
+
+	EclipseFire: {
+		Description: Mods.ReConquest.Buffs.EclipseFire.Description
+		DisplayName: Eclipse Fire
+	}
+}

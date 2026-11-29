@@ -1,0 +1,36 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using Terraria.GameContent.Creative;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria;
+using ReConquest.Tiles;
+
+namespace ReConquest.Items.Tiles
+{
+    public class QueenRelicItem : ModItem
+    {
+        public override void SetStaticDefaults()
+        {
+            // DisplayName.SetDefault("Antlion Queen Relic");
+
+            CreativeItemSacrificesCatalog.Instance.SacrificeCountNeededByItemId[Type] = 1;
+        }
+        public override void SetDefaults()
+        {
+            // Vanilla has many useful methods like these, use them! This substitutes setting Item.createTile and Item.placeStyle aswell as setting a few values that are common across all placeable items
+            // The place style (here by default 0) is important if you decide to have more than one relic share the same tile type (more on that in the tiles' code)
+            Item.DefaultToPlaceableTile(ModContent.TileType<QueenRelic>(), 0);
+
+            Item.width = 30;
+            Item.height = 40;
+            Item.maxStack = 99;
+            Item.rare = ItemRarityID.Master;
+            Item.master = true; // This makes sure that "Master" displays in the tooltip, as the rarity only changes the item name color
+            Item.value = Item.buyPrice(0, 5);
+        }
+    }
+}

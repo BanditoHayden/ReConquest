@@ -1,0 +1,3 @@
+displayName = Re:Conquest
+author = baldheadkid
+version = 0.1

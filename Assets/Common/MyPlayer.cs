@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using ReConquest.Buffs;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +20,7 @@ namespace ReConquest.Assets.Common
         public bool emerald = false;
         public bool emeraldBoom = false;
         public float ScreenShake;
+        public int BeamActive = 0;
 
 
         public override void ResetEffects()
@@ -70,6 +72,10 @@ namespace ReConquest.Assets.Common
             if (OutbreakShake > 0)
             {
                 OutbreakShake--;
+            }
+            if (Player.HasBuff(ModContent.BuffType<Overheat>()))
+            {
+                BeamActive = 0;
             }
         }
     }

@@ -135,6 +135,11 @@ Items: {
 		Tooltip: ""
 		DisplayName: Wind Grass
 	}
+
+	OperationOutbreak: {
+		Tooltip: ""
+		DisplayName: Operation Outbreak
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -187,6 +192,9 @@ Projectiles: {
 	Boom_.DisplayName: Boom_
 	DarkDawnProjEclipseFire.DisplayName: Dark Dawn Proj Eclipse Fire
 	DarkDawnProjFuckingSun.DisplayName: Dark Dawn Proj Fucking Sun
+	PrimeBeam.DisplayName: Prime Beam
+	Beam.DisplayName: Beam
+	OperationOutbreakHeld.DisplayName: Operation Outbreak Held
 }
 
 NPCs: {
@@ -203,5 +211,15 @@ Buffs: {
 	EclipseFire: {
 		Description: Mods.ReConquest.Buffs.EclipseFire.Description
 		DisplayName: Eclipse Fire
+	}
+
+	Overheat: {
+		Description: Mods.ReConquest.Buffs.Overheat.Description
+		DisplayName: Overheat
+	}
+
+	Electrified: {
+		Description: Mods.ReConquest.Buffs.Electrified.Description
+		DisplayName: Electrified
 	}
 }

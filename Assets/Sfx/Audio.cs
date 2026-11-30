@@ -13,9 +13,9 @@ namespace ReConquest.Assets.Common.Sfx
         public static readonly SoundStyle Overheat;
         static Audio()
         {
-            PrimeGun = new SoundStyle("ReConquest/Assets/Common/Sfx/PrimeGun", (SoundType)0);
+            PrimeGun = new SoundStyle("ReConquest/Assets/Sfx/PrimeGun", (SoundType)0);
 
-            Overheat = new SoundStyle("ReConquest/Assets/Common/Sfx/Overheat", (SoundType)0);
+            Overheat = new SoundStyle("ReConquest/Assets/Sfx/Overheat", (SoundType)0);
         }
     }
 }

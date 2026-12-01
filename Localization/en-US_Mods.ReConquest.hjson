@@ -140,6 +140,11 @@ Items: {
 		Tooltip: ""
 		DisplayName: Operation Outbreak
 	}
+
+	AbhorrentMeat: {
+		DisplayName: Abhorrent Meat
+		Tooltip: ""
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -223,3 +228,5 @@ Buffs: {
 		DisplayName: Electrified
 	}
 }
+
+"Keybinds.Toggle Skill Tree.DisplayName": Toggle  Skill  Tree

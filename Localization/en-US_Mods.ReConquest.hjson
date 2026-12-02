@@ -145,6 +145,16 @@ Items: {
 		DisplayName: Abhorrent Meat
 		Tooltip: ""
 	}
+
+	ChainChomp: {
+		DisplayName: Chain Chomp
+		Tooltip: ""
+	}
+
+	StygianBlade: {
+		DisplayName: Stygian Blade
+		Tooltip: ""
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -200,6 +210,11 @@ Projectiles: {
 	PrimeBeam.DisplayName: Prime Beam
 	Beam.DisplayName: Beam
 	OperationOutbreakHeld.DisplayName: Operation Outbreak Held
+	ChainChompFace.DisplayName: Chain Chomp Face
+	SBS.DisplayName: S B S
+	StygianBladeProj.DisplayName: Stygian Blade Proj
+	StygianBladeShoot.DisplayName: Stygian Blade Shoot
+	Rose.DisplayName: Rose
 }
 
 NPCs: {

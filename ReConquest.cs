@@ -13,8 +13,7 @@ using Terraria.ModLoader;
 
 namespace ReConquest
 {
-	// Please read https://github.com/tModLoader/tModLoader/wiki/Basic-tModLoader-Modding-Guide#mod-skeleton-contents for more information about the various files in a mod.
-	public class ReConquest : Mod
+		public class ReConquest : Mod
     {
         public override void Load()
         {
@@ -26,7 +25,9 @@ namespace ReConquest
                 Filters.Scene["FlashLight"].Load();
                 Filters.Scene["Distortion"] = new Filter(new ScreenShaderData(darkDawnRef, "DarkDawnSSdist"), EffectPriority.VeryHigh);
                 Filters.Scene["Distortion"].Load();
-
+                Ref<Effect> blurRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/GaussianBlur", AssetRequestMode.ImmediateLoad).Value); // The path to the compiled shader file.
+                Filters.Scene["GaussianBlur"] = new Filter(new ScreenShaderData(blurRef, "Test"), EffectPriority.High);
+                Filters.Scene["GaussianBlur"].Load();
             }
         }
 

@@ -1,6 +1,9 @@
 ﻿using JetBrains.Annotations;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReConquest.Buffs;
+using ReConquest.Projectiles.Magic;
+using ReConquest.Projectiles.Summoner;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
@@ -199,7 +202,7 @@ namespace ReConquest.Assets.Common
                 Requires = new[] { "root" },
                 Cost = 1,
                 CostItem = 0,
-                Apply = p => p.GetDamage(DamageClass.Summon) += 0.04f
+                Apply = p => p.GetModPlayer<SkillPlayer>().StarlashMines = true
             });
             Register(new SkillNode
             {
@@ -221,7 +224,7 @@ namespace ReConquest.Assets.Common
                 Name = "Alchemy",
                 Description = "Unlocks permanent potion effects",
                 IconItem = ItemID.BottledWater,
-                Position = new Vector2(-450, -300),    
+                Position = new Vector2(-450, -300), 
                 Cost = 0,
                 CostItem = 0,
             });
@@ -232,7 +235,7 @@ namespace ReConquest.Assets.Common
                 Name = "Alchemy",
                 Description = "Unlocks permanent potion effects",
                 IconItem = ItemID.BottledWater,
-                Position = new Vector2(-750, -300),    
+                Position = new Vector2(-750, -300),  
                 Cost = 0,
                 CostItem = 0,
             });
@@ -254,7 +257,7 @@ namespace ReConquest.Assets.Common
                 Name = "Alchemy",
                 Description = "Unlocks permanent potion effects",
                 IconItem = ItemID.BottledWater,
-                Position = new Vector2(-450, -600),   
+                Position = new Vector2(-450, -600),  
                 Cost = 0,
                 CostItem = 0,
             });
@@ -1028,20 +1031,63 @@ public class SkillNpc : GlobalNPC
         public int speedMelee = 0;
         public int speedMeleeClear = 0;
         public override bool InstancePerEntity => true;
+        public int electrifiedTier = 0;
+        public int whipTagTime = 0;
 
         public override void ResetEffects(NPC npc)
         {
-           
+            electrifiedTier = 0;
+
+        }
+        public override void OnHitByProjectile(NPC npc, Projectile projectile, NPC.HitInfo hit, int damageDone)
+        {
+            if (ProjectileID.Sets.IsAWhip[projectile.type])
+                whipTagTime = 240;  
+        }
+        public override void PostAI(NPC npc)
+        {
+            if (whipTagTime > 0) whipTagTime--;
+        }
+        public override void UpdateLifeRegen(NPC npc, ref int damage)
+        {
+            if (electrifiedTier > 0)
+            {
+                if (npc.lifeRegen > 0)
+                {
+                    npc.lifeRegen = 0;
+                }
+                npc.lifeRegen -= 70 * electrifiedTier;
+                if (damage < 10 * electrifiedTier)
+                {
+                    damage = 10 * electrifiedTier;
+                }
+            }
+        }
+        public override void DrawEffects(NPC npc, ref Color drawColor)
+        {
+            if (electrifiedTier > 0)
+            {
+                for (int i = 0; i < electrifiedTier; i++)
+                {
+                    int dust = Dust.NewDust(npc.position, npc.width, npc.height, 226, npc.velocity.X * 0f, npc.velocity.Y * 0f, 100, default(Color), .4f);
+                    Main.dust[dust].noGravity = true;
+                }
+            }
         }
     }
     
-
+   
     public class SkillPlayer : ModPlayer
     {
         public bool DeadlyRhythm;
+        public bool SummonerMines;
+        public bool StarlashMines;
+        public int starlashCooldown;
         public override void ResetEffects()
         {
             DeadlyRhythm = false;
+            StarlashMines = false;
+            if (starlashCooldown > 0) starlashCooldown--;
         }
         public HashSet<string> Disabled = new();
 
@@ -1066,6 +1112,7 @@ public class SkillNpc : GlobalNPC
         {
            
         }
+
         public override void ModifyWeaponDamage(Item item, ref StatModifier damage)
         {
             if (DeadlyRhythm == true)
@@ -1167,6 +1214,35 @@ public class SkillNpc : GlobalNPC
              : new HashSet<string>();
         }
     }
+    public class SkillProjectile : GlobalProjectile
+    {
+        public override void OnHitNPC(Projectile projectile, NPC target, NPC.HitInfo hit, int damageDone)
+        {
+            if (projectile.owner != Main.myPlayer) return;
+
+            var sp = Main.player[projectile.owner].GetModPlayer<SkillPlayer>();
+
+            if (sp.StarlashMines
+                && sp.starlashCooldown <= 0
+                && (projectile.minion || ProjectileID.Sets.MinionShot[projectile.type])
+                && !ProjectileID.Sets.IsAWhip[projectile.type]
+                && projectile.type != ModContent.ProjectileType<EchoingStarlashMine>()
+                && target.GetGlobalNPC<SkillNpc>().whipTagTime > 0)
+            {
+                sp.starlashCooldown = 30;   // at most 2 mines per second
+                Vector2 vel = Main.rand.NextVector2CircularEdge(1f, 1f) * Main.rand.NextFloat(8f, 16f);
+                Projectile.NewProjectile(
+                    projectile.GetSource_FromThis(),
+                    target.Center,
+                    vel,
+                    ModContent.ProjectileType<EchoingStarlashMine>(),
+                    Math.Max(1, projectile.damage / 2),
+                    0f,
+                    projectile.owner);
+            }
+        }
+
+    }
     public class SkillNodeElement : UIElement
     {
         public readonly SkillNode Node;
@@ -1244,8 +1320,8 @@ public class SkillNpc : GlobalNPC
 
             Color frame =
                 unlocked && sp.Disabled.Contains(Node.Id) ? new Color(190, 60, 60) :
-                unlocked ? new Color(80, 200, 110) :
-                canUnlock ? new Color(230, 190, 70) :
+                unlocked ? new Color(255, 215, 0) :
+                canUnlock ? new Color(240, 240, 200) :
                 new Color(60, 60, 70);
             sb.Draw(TextureAssets.MagicPixel.Value, r, frame);
             Rectangle inner = new Rectangle(r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6);
@@ -1276,7 +1352,7 @@ public class SkillNpc : GlobalNPC
                 string costLine = "";
                 if (Node.CostText != null)
                 {
-                    costLine = "\n" + Node.CostText;                 // fully custom
+                    costLine = "\n" + Node.CostText;            
                 }
                 else
                 {
@@ -1376,7 +1452,13 @@ public class SkillNpc : GlobalNPC
             respec.OnLeftClick += (_, _) => Main.LocalPlayer.GetModPlayer<SkillPlayer>().Respec();
             panel.Append(respec);
 
-            
+          /*  lets you change the canvas background to a shader of your choosing
+            var bg = new ShaderBackground("ReConquest/Assets/Shaders/Gradient");
+            bg.Width.Set(-20, 1f); bg.Height.Set(-100, 1f);
+            bg.Left.Set(10, 0f); bg.Top.Set(90, 0f);
+            panel.Append(bg);
+          */
+
             var view = new UIElement { OverflowHidden = true };
             view.Width.Set(-20, 1f); view.Height.Set(-100, 1f);
             view.Left.Set(10, 0f); view.Top.Set(90, 0f);
@@ -1511,6 +1593,7 @@ public class SkillNpc : GlobalNPC
             {
                 var sp = Main.LocalPlayer.GetModPlayer<SkillPlayer>();
                 string tree = activeTree();
+                Color gold = new Color(230, 190, 70);
 
                 foreach (var n in SkillNode.All.Values)
                 {
@@ -1520,9 +1603,9 @@ public class SkillNpc : GlobalNPC
                     {
                         if (!elements.TryGetValue(n.Id, out var a) || !elements.TryGetValue(req, out var b)) continue;
 
-                        Color c = sp.IsUnlocked(req) && sp.IsUnlocked(n.Id) ? new Color(80, 200, 110)
-                                : sp.IsUnlocked(req) ? new Color(230, 190, 70)
-                                : new Color(70, 70, 85);
+                        Color c = sp.IsUnlocked(req) && sp.IsUnlocked(n.Id) ? gold                
+                         : sp.IsUnlocked(req) ? gold * 0.65f        
+                         : gold * 0.25f;
 
                         DrawLine(sb, a.GetDimensions().Center(), b.GetDimensions().Center(), c);
                     }
@@ -1547,7 +1630,41 @@ public class SkillNpc : GlobalNPC
             }, InterfaceScaleType.UI));
         }
     }
-   
+    public class ShaderBackground : UIElement
+    {
+        private readonly Asset<Effect> fx;
+        public float Speed = 0.4f;
+        public float Dim = 0.75f;
+
+        public ShaderBackground(string effectPath)
+        {
+            IgnoresMouseInteraction = true;
+            if (ModContent.HasAsset(effectPath))
+                fx = ModContent.Request<Effect>(effectPath, AssetRequestMode.ImmediateLoad);
+        }
+
+        protected override void DrawSelf(SpriteBatch sb)
+        {
+            Rectangle r = GetDimensions().ToRectangle();
+            Texture2D px = TextureAssets.MagicPixel.Value;
+
+            if (fx != null && fx.IsLoaded)
+            {
+                Effect e = fx.Value;
+                e.Parameters["uTime"]?.SetValue(Main.GlobalTimeWrappedHourly * Speed);
+
+                sb.End();
+                sb.Begin(SpriteSortMode.Immediate, BlendState.AlphaBlend, SamplerState.LinearClamp,
+                         DepthStencilState.None, RasterizerState.CullNone, e, Main.UIScaleMatrix);
+                sb.Draw(px, r, Color.White);
+                sb.End();
+                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.LinearClamp,
+                         DepthStencilState.None, RasterizerState.CullNone, null, Main.UIScaleMatrix);
+            }
+
+            sb.Draw(px, r, Color.Black * Dim);
+        }
+    }
     public class SkillKeyPlayer : ModPlayer
     {
         public override void ProcessTriggers(TriggersSet triggersSet)

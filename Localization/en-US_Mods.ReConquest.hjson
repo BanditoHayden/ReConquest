@@ -155,6 +155,11 @@ Items: {
 		DisplayName: Stygian Blade
 		Tooltip: ""
 	}
+
+	EightTrigramsMirror: {
+		DisplayName: Eight Trigrams Mirror
+		Tooltip: ""
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -215,6 +220,9 @@ Projectiles: {
 	StygianBladeProj.DisplayName: Stygian Blade Proj
 	StygianBladeShoot.DisplayName: Stygian Blade Shoot
 	Rose.DisplayName: Rose
+	EchoingStarlashField.DisplayName: Echoing Starlash Field
+	EchoingStarlashMine.DisplayName: Echoing Starlash Mine
+	SupportStar.DisplayName: Support Star
 }
 
 NPCs: {
@@ -241,6 +249,31 @@ Buffs: {
 	Electrified: {
 		Description: Mods.ReConquest.Buffs.Electrified.Description
 		DisplayName: Electrified
+	}
+
+	EchoingStarlashBuff: {
+		DisplayName: Echoing Starlash Buff
+		Description: Mods.ReConquest.Buffs.EchoingStarlashBuff.Description
+	}
+
+	StardustLightning: {
+		DisplayName: Stardust Lightning
+		Description: Mods.ReConquest.Buffs.StardustLightning.Description
+	}
+
+	StarSpirit: {
+		DisplayName: Star Spirit
+		Description: Mods.ReConquest.Buffs.StarSpirit.Description
+	}
+
+	SupportStarBuff1: {
+		DisplayName: Support Star Buff1
+		Description: Mods.ReConquest.Buffs.SupportStarBuff1.Description
+	}
+
+	SupportStarBuff2: {
+		DisplayName: Support Star Buff2
+		Description: Mods.ReConquest.Buffs.SupportStarBuff2.Description
 	}
 }
 

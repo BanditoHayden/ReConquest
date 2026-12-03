@@ -26,7 +26,7 @@ namespace ReConquest.Items.Dev
             Item.width = 18;
             Item.height = 22;
             Item.maxStack = 999;
-            Item.value = Item.sellPrice(copper: 33); // The value of the item in copper coins. Item.buyPrice & Item.sellPrice are helper methods that returns costs in copper coins based on platinum/gold/silver/copper arguments provided to it.
+            Item.value = Item.sellPrice(copper: 33);
         }
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {

@@ -222,6 +222,7 @@ Projectiles: {
 	Rose.DisplayName: Rose
 	EchoingStarlashField.DisplayName: Echoing Starlash Field
 	EchoingStarlashMine.DisplayName: Echoing Starlash Mine
+	ShockwaveProjectile.DisplayName: Shockwave Projectile
 }
 
 NPCs: {

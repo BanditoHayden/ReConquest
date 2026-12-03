@@ -24,11 +24,19 @@ namespace ReConquest
                 Ref<Effect> darkDawnRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/DarkDawnSS", AssetRequestMode.ImmediateLoad).Value);
                 Filters.Scene["FlashLight"] = new Filter(new ScreenShaderData(darkDawnRef, "DarkDawnSSfl"), EffectPriority.VeryHigh);
                 Filters.Scene["FlashLight"].Load();
+
                 Filters.Scene["Distortion"] = new Filter(new ScreenShaderData(darkDawnRef, "DarkDawnSSdist"), EffectPriority.VeryHigh);
                 Filters.Scene["Distortion"].Load();
-                Ref<Effect> blurRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/GaussianBlur", AssetRequestMode.ImmediateLoad).Value); // The path to the compiled shader file.
+
+                Ref<Effect> blurRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/GaussianBlur", AssetRequestMode.ImmediateLoad).Value); 
                 Filters.Scene["GaussianBlur"] = new Filter(new ScreenShaderData(blurRef, "Test"), EffectPriority.High);
                 Filters.Scene["GaussianBlur"].Load();
+
+                Ref<Effect> screenRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/ShockwaveEffect", AssetRequestMode.ImmediateLoad).Value);
+                Filters.Scene["Shockwave"] = new Filter(new ScreenShaderData(screenRef, "Shockwave"), EffectPriority.VeryHigh);
+                Filters.Scene["Shockwave"].Load();
+
+
             }
         }
 

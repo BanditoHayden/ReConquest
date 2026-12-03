@@ -1,5 +1,9 @@
-﻿using Microsoft.Xna.Framework.Graphics;
+﻿using Microsoft.Build.Evaluation;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
+using Mono.Cecil;
+using ReConquest.Assets.Common;
+using ReConquest.Projectiles.vfx;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,7 +13,6 @@ using Terraria;
 using Terraria.GameContent.Creative;
 using Terraria.ID;
 using Terraria.ModLoader;
-using ReConquest.Assets.Common;
 
 namespace ReConquest.Projectiles.Magic
 {
@@ -81,7 +84,12 @@ namespace ReConquest.Projectiles.Magic
             }
             if (boomCounter >= 270)
             {
+              
                 Projectile.frame = 1;
+            }
+            if (boomCounter == 270)
+            {
+                Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Vector2.Zero, ModContent.ProjectileType<ShockwaveProjectile>(), 0, 0f, Main.myPlayer, ai0: 120);
             }
             if (boomCounter >= 300)
             {
@@ -97,6 +105,7 @@ namespace ReConquest.Projectiles.Magic
             Player player = Main.player[Main.myPlayer];
             MyPlayer modPlayer = player.GetModPlayer<MyPlayer>();
             player.GetModPlayer<MyPlayer>().ScreenShake = 12;
+
         }
         public override bool? CanDamage()
         {

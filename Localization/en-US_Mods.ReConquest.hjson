@@ -155,6 +155,11 @@ Items: {
 		DisplayName: Stygian Blade
 		Tooltip: ""
 	}
+
+	EightTrigramsMirror: {
+		DisplayName: Eight Trigrams Mirror
+		Tooltip: ""
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -256,4 +261,8 @@ Buffs: {
 	}
 }
 
-"Keybinds.Toggle Skill Tree.DisplayName": Toggle  Skill  Tree
+Keybinds: {
+	"Toggle Skill Tree.DisplayName": Toggle  Skill  Tree
+	ToggleSkillTree.DisplayName: Toggle Skill Tree
+	test.DisplayName: test
+}

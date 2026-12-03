@@ -215,6 +215,8 @@ Projectiles: {
 	StygianBladeProj.DisplayName: Stygian Blade Proj
 	StygianBladeShoot.DisplayName: Stygian Blade Shoot
 	Rose.DisplayName: Rose
+	EchoingStarlashField.DisplayName: Echoing Starlash Field
+	EchoingStarlashMine.DisplayName: Echoing Starlash Mine
 }
 
 NPCs: {
@@ -241,6 +243,16 @@ Buffs: {
 	Electrified: {
 		Description: Mods.ReConquest.Buffs.Electrified.Description
 		DisplayName: Electrified
+	}
+
+	StardustLightning: {
+		Description: Mods.ReConquest.Buffs.StardustLightning.Description
+		DisplayName: Stardust Lightning
+	}
+
+	EchoingStarlashBuff: {
+		Description: Mods.ReConquest.Buffs.EchoingStarlashBuff.Description
+		DisplayName: Echoing Starlash Buff
 	}
 }
 

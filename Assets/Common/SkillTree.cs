@@ -1172,6 +1172,7 @@ public class SkillNpc : GlobalNPC
         public readonly SkillNode Node;
         private readonly Asset<Texture2D> icon;
         private Asset<Texture2D> itemIcon;
+        public string Id;
         public const int Size = 48;
         public Func<Vector2> GetCenter;  
 

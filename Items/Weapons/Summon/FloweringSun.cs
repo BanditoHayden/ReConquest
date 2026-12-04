@@ -1,6 +1,7 @@
 ﻿
 
 using Microsoft.Xna.Framework;
+using ReConquest.Projectiles.Ranged;
 using ReConquest.Projectiles.Summoner;
 using System;
 using Terraria;
@@ -22,7 +23,7 @@ namespace ReConquest.Items.Weapons.Summon
 
         public override void SetDefaults()
         {
-            Item.damage = 0;
+            Item.damage = 12;
             Item.knockBack = 0f;
             Item.mana = 10;
             Item.width = 15;
@@ -33,18 +34,13 @@ namespace ReConquest.Items.Weapons.Summon
             Item.value = Item.sellPrice(gold: 3);
             Item.rare = 2;
             Item.UseSound = SoundID.Item44;
-
             Item.noMelee = true;
             Item.DamageType = DamageClass.Summon;
-            Item.shoot = ModContent.ProjectileType<FloweringSunSentry>();
-            Item.sentry = true;
+            Item.shoot = ModContent.ProjectileType<LodgedProjectile>();
+            Item.shootSpeed = 12f;
         }
-
-        public override void ModifyShootStats(Player player, ref Vector2 position, ref Vector2 velocity, ref int type, ref int damage, ref float knockback)
-        {
-            position = Main.MouseWorld;
-        }
-
+        
+      
     }
 }
 

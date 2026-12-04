@@ -223,6 +223,8 @@ Projectiles: {
 	EchoingStarlashField.DisplayName: Echoing Starlash Field
 	EchoingStarlashMine.DisplayName: Echoing Starlash Mine
 	ShockwaveProjectile.DisplayName: Shockwave Projectile
+	SoulStrike.DisplayName: Soul Strike
+	LodgedProjectile.DisplayName: Lodged Projectile
 }
 
 NPCs: {
@@ -260,10 +262,16 @@ Buffs: {
 		Description: Mods.ReConquest.Buffs.EchoingStarlashBuff.Description
 		DisplayName: Echoing Starlash Buff
 	}
+
+	SoulStrikeBuff: {
+		DisplayName: Soul Strike Buff
+		Description: Mods.ReConquest.Buffs.SoulStrikeBuff.Description
+	}
 }
 
 Keybinds: {
 	"Toggle Skill Tree.DisplayName": Toggle  Skill  Tree
 	ToggleSkillTree.DisplayName: Toggle Skill Tree
 	test.DisplayName: test
+	"Open Skill Tree.DisplayName": Open  Skill  Tree
 }

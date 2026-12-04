@@ -1,21 +1,19 @@
-			using Terraria;
-using Terraria.ID;
-using Terraria.ModLoader;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
+using ReConquest.Buffs;
 using System;
+			using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;
-using ReConquest.Buffs;
+using Terraria.ID;
+using Terraria.ModLoader;
+using static Terraria.GameContent.Animations.IL_Actions.Sprites;
 namespace ReConquest.Projectiles.Magic
 {
 	public class CRTBlast : ModProjectile
 	{
-		public override void SetStaticDefaults()
-    {	
-			Main.projFrames[Projectile.type] = 2;
-		}
+		
 		public override void SetDefaults() {
 			Projectile.DamageType = DamageClass.Magic;
             Projectile.width = 10;
@@ -41,7 +39,7 @@ namespace ReConquest.Projectiles.Magic
 			if (Projectile.timeLeft < 5) Projectile.alpha += 64;
 			base.AI();
 		}
-
+     
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (target.type != NPCID.TargetDummy) target.AddBuff(ModContent.BuffType<Lag>(), Main.rand.Next(60, 181));

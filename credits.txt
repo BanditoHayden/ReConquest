@@ -1,3 +1,21 @@
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 Open Source Mods
-Stormytuna - Bangarang (Boomerang Projectiles)
-PaperLuigi - The Stars Above (Shaders + Vertex Strips)
+
+SnowyStarfall - https://github.com/SnowyStarfall/ParticleLibrary/tree/main
+Stormytuna - Bangarang 
+PaperLuigi - The Stars Above

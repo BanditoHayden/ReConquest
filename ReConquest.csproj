@@ -5,8 +5,13 @@
 
 	<!-- General -->
 	<PropertyGroup>
-		
+	  <TargetFramework>net10.0</TargetFramework>
 	</PropertyGroup>
+	<ItemGroup>
+	  <Reference Include="ParticleLibrary">
+	    <HintPath>..\..\..\..\..\..\Downloads\ParticleLibrary.dll</HintPath>
+	  </Reference>
+	</ItemGroup>
 
 	<!-- References -->
 

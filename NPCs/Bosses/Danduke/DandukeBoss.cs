@@ -1,5 +1,7 @@
 ﻿
 using Microsoft.Xna.Framework;
+using ReConquest.Assets.Common;
+using ReConquest.Assets.Particles;
 using ReConquest.Assets.Systems;
 using ReConquest.Items.BossBags;
 using ReConquest.Items.Tiles;
@@ -78,7 +80,15 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
         }
         private bool stage2;
-
+       
+        private TelegraphLine seedTelegraph;
+      
+        private Vector2 seedDir;
+        public override void OnSpawn(IEntitySource source)
+        {
+            stage2 = true;
+            AI_State = (float)ActionState.Attack5;
+        }
         public override void AI()
         {
             Main.windSpeedCurrent = 0.8f;
@@ -117,6 +127,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
             switch (AI_State)
             {
+
                 case (float)ActionState.Attack:
                     Attack();
                     break;
@@ -293,14 +304,37 @@ namespace ReConquest.NPCs.Bosses.Danduke
         {
             AI_Timer++;
             Player player = Main.player[NPC.target];
+
+            int warnStart = 240 - 90;
+            int lockTime = warnStart + 60;
+
+            if (AI_Timer == warnStart && !Main.dedServ)
+            {
+                TelegraphSystem.Follow(
+                    () => NPC.Center,
+                    () =>
+                    {
+                        Vector2 dir = (Main.player[NPC.target].Center - NPC.Center).SafeNormalize(Vector2.UnitX);
+                        return TelegraphSystem.RayToTile(NPC.Center + dir * 24f, dir, 1000f);
+                    },
+                    duration: 90 + 6,
+                    color: new Color(255, 210, 90, 0),
+                    width: 4f,
+                    lockAfter: 60);
+            }
+
+            // the boss decides the shot direction itself, since the server has no line to read
+            if (AI_Timer == lockTime)
+                seedDir = (player.Center - NPC.Center).SafeNormalize(Vector2.UnitX);
+
             if (AI_Timer == 240)
             {
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, (player.Center - NPC.Center) / NPC.Center.Distance(player.Center) * 15, ModContent.ProjectileType<SuperSeedBomb>(), 38, 0, 255, 0, 0);
+                if (Main.netMode != NetmodeID.MultiplayerClient)
+                    Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, seedDir * 15f, ModContent.ProjectileType<SuperSeedBomb>(), 38, 0, 255, 0, 0);
+
                 AI_State = (float)ActionState.Attack6;
                 AI_Timer = 0;
             }
-
-
         }
         private void Attack6()
         {

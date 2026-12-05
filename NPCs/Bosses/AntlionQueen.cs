@@ -82,9 +82,8 @@ namespace ReConquest.NPCs.Bosses
         }
         public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
             {
-                // Sets the description of this NPC that is listed in the bestiary
                 bestiaryEntry.Info.AddRange(new List<IBestiaryInfoElement> {
-                new MoonLordPortraitBackgroundProviderBestiaryInfoElement(), // Plain black background
+                new MoonLordPortraitBackgroundProviderBestiaryInfoElement(),
 				new FlavorTextBestiaryInfoElement("The mother of all antlions")
             });
             }
@@ -212,7 +211,6 @@ namespace ReConquest.NPCs.Bosses
                 {
                     NPC.position += NPC.netOffset;
 
-                    //  Dust.QuickDustLine(NPC.Center + toDestinationNormalized * NPC.width, FirstStageDestination, toDestination.Length() / 20f, Color.Yellow);
 
                     NPC.position -= NPC.netOffset;
                 }

@@ -1,4 +1,5 @@
 ﻿using Microsoft.Xna.Framework;
+using ReConquest.Assets.Particles;
 using ReConquest.Projectiles.Ranged;
 using System;
 using System.Collections.Generic;
@@ -12,6 +13,7 @@ using Terraria.Graphics.Effects;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.IO;
+using static ReConquest.Assets.Particles.MarkPopBehavior;
 
 namespace ReConquest.Assets.GUI.SkillTree
 {
@@ -38,16 +40,23 @@ namespace ReConquest.Assets.GUI.SkillTree
         private const int StreakMax = 10;
         private const int MarkedHitBonusStacks = 1;
         private bool perfectFormThisHit;
-        private const float StreakBonusPerStack = 0.02f;   // +2% damage per stack
+        private const float StreakBonusPerStack = 0.02f;
         private const int PerfectFormStreakCost = 5;
         public int streak;
         public int soulFrenzyTime;
-        private const int SoulFrenzyDuration = 180;   // 3 seconds
+        private const int SoulFrenzyDuration = 180;  
         private const float BountyCritPerStack = 4f;
         private const int BountyMaxStacks = 5;
-        private const int BountyDuration = 480;   // 8 seconds
+        private const int BountyDuration = 480;   
         public int bountyStacks;
         public int bountyTime;
+        private const int EscapePlanDuration = 180;  
+        private const float EscapePlanDamage = 0.7f;
+        private const float EscapePlanSpeed = 0.10f;
+        private const int EscapePlanCooldown = 180;   
+        public int escapePlanCooldownTime;
+        private bool wasGrappled;
+        public int escapePlanTime;
         public void AddStreak()
         {
             if (streak < StreakMax)
@@ -126,6 +135,46 @@ namespace ReConquest.Assets.GUI.SkillTree
                     Player.GetModPlayer<TreePlayer>().unshootingTime = 0;
                 }
             }
+            if (HasNode("ranged_outer_6"))
+            {
+                if (wasGrappled && !IsGrappled && !Player.dead
+                    && escapePlanTime <= 0 && escapePlanCooldownTime <= 0)
+                {
+                    escapePlanTime = EscapePlanDuration;
+                    if (Player.whoAmI == Main.myPlayer)
+                    {
+                        int i = CombatText.NewText(Player.getRect(), new Color(140, 210, 255), "Escape Plan", dramatic: false, dot: true);
+                        if (i >= 0 && i < Main.maxCombatText)
+                            Main.combatText[i].scale = 0.7f;
+                    }
+                }
+
+                if (escapePlanTime > 0)
+                {
+                    Player.GetDamage(DamageClass.Ranged) += EscapePlanDamage;
+                    Player.moveSpeed += EscapePlanSpeed;
+                    escapePlanTime--;
+
+                    // buff just ran out, start the cooldown
+                    if (escapePlanTime <= 0)
+                        escapePlanCooldownTime = EscapePlanCooldown;
+                }
+                else if (escapePlanCooldownTime > 0)
+                {
+                    escapePlanCooldownTime--;
+                }
+            }
+            else
+            {
+                escapePlanTime = 0;
+                escapePlanCooldownTime = 0;
+            }
+            if (Player.dead)
+            {
+                escapePlanTime = 0;
+                escapePlanCooldownTime = 0;
+            }
+            wasGrappled = IsGrappled;
             if (HasNode("ranged_outer_5") && IsGrappled)
             {
                 Player.endurance += 0.10f;    
@@ -180,20 +229,23 @@ namespace ReConquest.Assets.GUI.SkillTree
             bool perfectHit = perfectFormThisHit;
             perfectFormThisHit = false;
 
+            if (wasMarked)
+                MarkPopSystem.Pop(target);
             if (HasNode("ranged_outer_7") && wasMarked && target.life <= 0 && CanUseMark(proj))
             {
                 bountyStacks = Math.Min(bountyStacks + 1, BountyMaxStacks);
                 bountyTime = BountyDuration;
             }
-            // Apex Predator: hits on marked enemies build extra streak
             if (HasNode("ranged_outer_0") && wasMarked && TreeProjectile.CountsForStreak(proj))
             {
+
                 for (int s = 0; s < MarkedHitBonusStacks; s++)
                     AddStreak();
             }
             if (HasNode("ranged_outer_0") && perfectHit)
             {
-                markData.huntersMarkTime = HuntersMarkDuration;   // Perfect Form marks (or refreshes) the target
+                markData.huntersMarkTime = HuntersMarkDuration;  
+                ReticleParticle.Mark(target); 
             }
             else if (CanUseMark(proj))
             {
@@ -201,9 +253,12 @@ namespace ReConquest.Assets.GUI.SkillTree
                 bool huntersMark = HasNode("ranged_inner_2");
 
                 if (huntersMark && wasMarked)
-                    markData.huntersMarkTime = 0;                         
+                    markData.huntersMarkTime = 0;
                 else if (sharpshooter || (huntersMark && Main.rand.NextFloat() < HuntersMarkChance))
-                    markData.huntersMarkTime = HuntersMarkDuration;      
+                {
+                    markData.huntersMarkTime = HuntersMarkDuration;
+                    ReticleParticle.Mark(target);
+                }
             }
             if (HasNode("ranged_mid_0") && wasMarked && target.life <= 0 && proj.DamageType.CountsAsClass(DamageClass.Ranged))
                 soulFrenzyTime = SoulFrenzyDuration;
@@ -276,20 +331,7 @@ namespace ReConquest.Assets.GUI.SkillTree
                     }
                 }
             }
-            {
-                int overflow = proj.CritChance - 100;
-                if (overflow > 0)
-                {
-                    modifiers.SetCrit();   
-
-                    if (Main.rand.Next(100) < overflow)
-                    {
-                        modifiers.CritDamage += SuperCritBonus;
-                        superCritThisHit = true;
-                    }
-
-                }
-            }
+            
         }
         public override void ModifyWeaponDamage(Item item, ref StatModifier damage)
         {

@@ -49,13 +49,7 @@ namespace ReConquest.Assets.GUI.SkillTree
         }
       
         public override void DrawEffects(NPC npc, ref Color drawColor)
-        {
-            if (huntersMarkTime > 0 && Main.rand.NextBool(6))
-            {
-                Dust d = Dust.NewDustPerfect(npc.Top + new Vector2(Main.rand.NextFloat(-8f, 8f), -10f),
-                    DustID.RedTorch, Vector2.Zero, 100, default, 1.2f);
-                d.noGravity = true;
-            }
+        {          
             if (electrifiedTier > 0)
             {
                 for (int i = 0; i < electrifiedTier; i++)

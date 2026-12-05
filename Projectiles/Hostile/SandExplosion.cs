@@ -15,7 +15,7 @@ namespace ReConquest.Projectiles.Hostile
     {
         public override void SetDefaults()
         {
-            Projectile.tileCollide = true;
+            Projectile.tileCollide = false;
             Projectile.width = 12;
             Projectile.height = 12;
             Projectile.hostile = true;
@@ -32,13 +32,7 @@ namespace ReConquest.Projectiles.Hostile
         public override void OnKill(int timeLeft)
         {
             SoundEngine.PlaySound(SoundID.DD2_GoblinBomb, Projectile.Center);
-            for (int i = 0; i < 12; i++)
-            {
-                Vector2 velocity = new(Main.rand.NextFloat(1.6f, 6f), Main.rand.NextFloat(1.6f, 9f));
-                velocity *= Main.rand.NextBool() ? -1f : 1f;
-                Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, velocity, ModContent.ProjectileType<SandFall>(), Projectile.damage / 3, Projectile.knockBack / 3f, Projectile.owner);
-            }
-
+          
 
         }
     }

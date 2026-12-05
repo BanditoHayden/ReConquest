@@ -112,9 +112,9 @@ namespace ReConquest.Assets.GUI.SkillTree
             }
 
             // outer ring: index 0 is the top, then clockwise every 45 degrees
-            string[] outerTitles = { "Apex Predator", "Perfect Form", "Quick Draw", "Light Step", "Flow State", "Land Locked  ", "Piercing Tip", "Bounty Hunter" };
+            string[] outerTitles = { "Apex Predator", "Perfect Form", "Quick Draw", "Light Step", "Flow State", "Land Locked  ", "Escape Plan", "Bounty Hunter" };
             string[] outerDescs = { "Perfect Form hits mark the target\nHitting a marked enemy builds\n1 extra streak stack", "At 10 streak stacks, your next hit is a guaranteed\ncrit and costs 5 stacks\nWith Bullseye, it is a Super Crit", "+4% ranged attack speed", "+4% movement speed",
-                            "Each ranged projectile that hits an enemy builds a streak, up to 10.\nEach stack grants +2% damage.\nA projectile that misses breaks the streak", "While grappled, take 10% less damage\nand ignore knockback", "+4 armor penetration", "Killing a marked enemy grants\n+4% ranged crit chance for 8 seconds\nStacks up to 5 times" };
+                            "Each ranged projectile that hits an enemy builds a streak, up to 10.\nEach stack grants +2% damage.\nA projectile that misses breaks the streak", "While grappled, take 10% less damage\nand ignore knockback", "Releasing a grapple grants\n+7% ranged damage and +10% movement\nspeed for 3 seconds\n3 second cooldown", "Killing a marked enemy grants\n+4% ranged crit chance for 8 seconds\nStacks up to 5 times" };
             // middle ring: the four diagonals, starting upper right, clockwise
             string[] midTitles = { "Soul Harvest", "Patience", "Charged Shot", "Holding Position" };
             string[] midDescs = { "Killing a marked enemy sends your\nSoul Bow into a frenzy for 3 seconds\nDoubling its fire rate", "Slower firing weapons gain 25% more damage", "The longer you go without firing your weapon, the stronger it becomes", "While grappled, missed shots\ndon't break your streak" };

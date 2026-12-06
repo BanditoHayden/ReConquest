@@ -30,14 +30,20 @@ namespace ReConquest.Assets.Common
             MathHelper.Clamp(Age / (float)FadeIn, 0f, 1f) *
             MathHelper.Clamp((Duration - Age) / (float)FadeOut, 0f, 1f);
 
-        /// <summary>Fades the line out now (e.g. when the projectile fires).</summary>
         public void Kill() => Duration = Math.Min(Duration, Age + FadeOut);
 
-        /// <summary>Stops following and freezes the line where it is.</summary>
         public void Lock()
         {
-            StartFollow = null;
-            EndFollow = null;
+            if (StartFollow != null)
+            {
+                Vector2 offset = End - Start;
+                Func<Vector2> follow = StartFollow;
+                EndFollow = () => follow() + offset;
+            }
+            else
+            {
+                EndFollow = null;
+            }
         }
     }
 

@@ -31,7 +31,7 @@ namespace ReConquest.Projectiles.Hostile
             Projectile.alpha = 0;
             Projectile.light = 1;
             Projectile.ignoreWater = true;
-            Projectile.tileCollide = false;
+            Projectile.tileCollide = true;
         }
         private int frameCounter = 0;
         private int timer = 0;
@@ -40,18 +40,16 @@ namespace ReConquest.Projectiles.Hostile
             timer++;
             if (timer < 60)
             {
-                Projectile.velocity *= 0.99f;
+               
                 Projectile.rotation = -Projectile.velocity.ToRotation();
             }
             if (timer == 60)
             {
-                Projectile.velocity.Y *= -1;
-                Projectile.velocity = (Main.LocalPlayer.Center - Projectile.Center) / Projectile.Center.Distance(Main.LocalPlayer.Center);
+                
                 Projectile.rotation = Projectile.velocity.ToRotation();
             }
             if (timer >= 60)
             {
-                Projectile.velocity.Y += 0.1f;
             }
             if (timer >= 120 && Main.rand.NextFloat() >= 0.95)
             {
@@ -68,6 +66,12 @@ namespace ReConquest.Projectiles.Hostile
 
                 }
             }
+        }
+        public override bool OnTileCollide(Vector2 oldVelocity)
+        {
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), Projectile.Center, Projectile.velocity * 0, ModContent.ProjectileType<Boom_>(), Projectile.damage / 2, 0, 255, 0, 0);
+            Projectile.Kill();
+            return true;
         }
         public override void OnHitPlayer(Player target, Player.HurtInfo info)
         {

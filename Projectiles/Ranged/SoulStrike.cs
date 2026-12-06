@@ -135,37 +135,26 @@ namespace ReConquest.Projectiles.Ranged
         private NPC FindTarget()
         {
             NPC best = null;
-            bool bestMarked = false;
             float bestDist = Range;
-
             foreach (NPC npc in Main.ActiveNPCs)
             {
                 if (!npc.CanBeChasedBy(this))
                     continue;
 
                 float dist = Vector2.Distance(Projectile.Center, npc.Center);
-                if (dist >= Range)
+                if (dist >= bestDist)
                     continue;
 
                 if (!Collision.CanHit(Projectile.position, Projectile.width, Projectile.height,
                                       npc.position, npc.width, npc.height))
                     continue;
 
-                bool marked = npc.GetGlobalNPC<TreeNPC>().huntersMarkTime > 0;
-
-                if (best != null && bestMarked && !marked)
-                    continue;
-                if (best != null && marked == bestMarked && dist >= bestDist)
-                    continue;
-
                 best = npc;
-                bestMarked = marked;
                 bestDist = dist;
             }
 
             return best;
         }
-
         private void ShootArrow(NPC target)
         {
             Player owner = Main.player[Projectile.owner];

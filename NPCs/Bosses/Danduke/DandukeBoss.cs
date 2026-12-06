@@ -152,7 +152,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
 
             }
-            if (NPC.Center.Distance(player.Center) > 500)
+            if (AI_State != (float)ActionState.Attack6 && NPC.Center.Distance(player.Center) > 500)
             {
                 Terraria.Dust.NewDust(NPC.position, 30, 38, DustID.AncientLight, 0, 0, 0, Color.White);
                 Terraria.Dust.NewDust(NPC.position, 30, 38, DustID.AncientLight, 0, 0, 0, Color.White);
@@ -168,10 +168,10 @@ namespace ReConquest.NPCs.Bosses.Danduke
                 Terraria.Dust.NewDust(NPC.position, 30, 38, DustID.AncientLight, 0, 0, 0, Color.White);
             }
 
-          
 
 
-            
+
+
         }
         public ref float AI_State => ref NPC.ai[0];
         public ref float AI_Timer => ref NPC.ai[1];
@@ -300,15 +300,54 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
 
         }
+        private const float SweepDistance = 350f;
+        private const float SweepAmplitude = 100f;
+        private const float SweepSpeed = 0.07f;
+        private float seedLockY;
+
+        private const int AttackDuration = 720;                          // 12 seconds
+        private const int ShotInterval = 180;                            // a bomb every 3 seconds
+        private const int SeedWarnTicks = 90;                            // line is visible this long before each shot
+        private const int SeedFrozenTicks = 12;                          // aim and height freeze this long before the shot
+        private const int SeedTrackTicks = SeedWarnTicks - SeedFrozenTicks;   // line follows the player this long
         private void Attack5()
         {
             AI_Timer++;
             Player player = Main.player[NPC.target];
 
-            int warnStart = 240 - 90;
-            int lockTime = warnStart + 60;
+            // position inside the current 3-second cycle (0 = the tick a bomb fires)
+            int cycle = (int)AI_Timer % ShotInterval;
+            int warnAt = ShotInterval - SeedWarnTicks;      // line appears
+            int lockAt = ShotInterval - SeedFrozenTicks;    // aim and height freeze
 
-            if (AI_Timer == warnStart && !Main.dedServ)
+            // pick a side once, so the boss never sweeps through the player
+            if (AI_Timer == 1)
+                NPC.ai[2] = NPC.Center.X < player.Center.X ? -1f : 1f;
+            float side = NPC.ai[2] == 0f ? 1f : NPC.ai[2];
+
+            if (cycle == lockAt)
+            {
+                seedDir = (player.Center - NPC.Center).SafeNormalize(Vector2.UnitX);
+                seedLockY = NPC.Center.Y;
+            }
+
+            // Y follows the player, except in the frozen window up to and including the shot
+            bool frozen = cycle >= lockAt || cycle == 0;
+            float targetY = frozen ? seedLockY : player.Center.Y;
+
+            float dist = SweepDistance + (float)Math.Sin(AI_Timer * SweepSpeed) * SweepAmplitude;
+            Vector2 sweepTarget = new Vector2(player.Center.X + side * dist, targetY);
+
+            Vector2 delta = sweepTarget - NPC.Center;
+            Vector2 move = new Vector2(delta.X * 0.15f, delta.Y * 0.3f);
+            if (move.Length() > 20f)
+                move = move.SafeNormalize(Vector2.Zero) * 20f;
+            NPC.velocity = move;
+
+            if (AI_Timer % 10 == 0)
+                NPC.netUpdate = true;
+
+            if (cycle == warnAt && !Main.dedServ)
             {
                 TelegraphSystem.Follow(
                     () => NPC.Center,
@@ -317,48 +356,101 @@ namespace ReConquest.NPCs.Bosses.Danduke
                         Vector2 dir = (Main.player[NPC.target].Center - NPC.Center).SafeNormalize(Vector2.UnitX);
                         return TelegraphSystem.RayToTile(NPC.Center + dir * 24f, dir, 1000f);
                     },
-                    duration: 90 + 6,
+                    duration: SeedWarnTicks + 6,
                     color: new Color(255, 210, 90, 0),
                     width: 4f,
-                    lockAfter: 60);
+                    lockAfter: SeedTrackTicks);
             }
 
-            // the boss decides the shot direction itself, since the server has no line to read
-            if (AI_Timer == lockTime)
-                seedDir = (player.Center - NPC.Center).SafeNormalize(Vector2.UnitX);
+            if (cycle == 0 && Main.netMode != NetmodeID.MultiplayerClient)
+                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, seedDir * 30f,
+                    ModContent.ProjectileType<SuperSeedBomb>(), 38, 0, 255, 0, 0);
 
-            if (AI_Timer == 240)
+            if (AI_Timer >= AttackDuration)
             {
-                if (Main.netMode != NetmodeID.MultiplayerClient)
-                    Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, seedDir * 15f, ModContent.ProjectileType<SuperSeedBomb>(), 38, 0, 255, 0, 0);
-
-                AI_State = (float)ActionState.Attack6;
+                NPC.velocity = Vector2.Zero;
                 AI_Timer = 0;
+                AI_State = (float)ActionState.Attack6;
             }
         }
+        private const int SixRiseTicks = 40;         
+        private const float SixRiseHeight = 280f;     
+        private const int SixDashTicks = 105;        
+        private const float SixDashSpeed = 14f;      
+        private const int SixDropInterval = 10;     
+        private const int SixWarnTicks = 40;       
+        private const int SixReturnTicks = 45;        
+        private const int SixBombDamage = 60;
+        private const float SixBombSpeed = 6f;       
+        private Vector2 sixStart;
+        private float sixDir;
+        private float sixY;
+
         private void Attack6()
         {
             AI_Timer++;
+            int t = (int)AI_Timer;
             Player player = Main.player[NPC.target];
-            if (AI_Timer == 360)
-            {
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(-7.75f, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(-7.5f, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(-7, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(-6, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(-4, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(0, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(4, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(6, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(7, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(7.5f, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0);
-                Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(7.75f, -5), ModContent.ProjectileType<SuperSeedBomb>(), 60, 0, 255, 0, 0); AI_State = (float)ActionState.Attack6;
-                AI_Timer = 0;
-                AI_State = (float)ActionState.Attack7;
 
+            int dashStart = SixRiseTicks;
+            int dashEnd = dashStart + SixDashTicks;
+            int endTime = dashEnd + SixReturnTicks;
+
+            if (t == 1)
+                sixStart = NPC.Center;
+
+            if (t <= dashStart)
+            {
+                Vector2 target = sixStart + new Vector2(0f, -SixRiseHeight);
+                Vector2 move = (target - NPC.Center) * 0.12f;
+                if (move.Length() > 20f)
+                    move = move.SafeNormalize(Vector2.Zero) * 20f;
+                NPC.velocity = move;
+            }
+            else if (t <= dashEnd)
+            {
+                int dd = t - dashStart - 1;   
+                if (dd == 0)
+                {
+                    sixDir = player.Center.X >= NPC.Center.X ? 1f : -1f;
+                    sixY = NPC.Center.Y;
+                }
+
+                NPC.velocity = new Vector2(sixDir * SixDashSpeed, (sixY - NPC.Center.Y) * 0.3f);
+
+                if (!Main.dedServ && dd % SixDropInterval == 0 && dd + SixWarnTicks <= SixDashTicks - 1)
+                {
+                    float x = NPC.Center.X + sixDir * SixDashSpeed * SixWarnTicks;
+                    Vector2 top = new Vector2(x, NPC.Center.Y + 24f);
+                    Vector2 bottom = TelegraphSystem.RayToTile(top, Vector2.UnitY, 1400f);
+                    TelegraphSystem.Create(top, bottom, SixWarnTicks + 10, new Color(255, 210, 90, 0), 4f);
+                }
+
+                int drop = dd - SixWarnTicks;
+                if (drop >= 0 && drop % SixDropInterval == 0 && Main.netMode != NetmodeID.MultiplayerClient)
+                {
+                    Projectile.NewProjectile(NPC.InheritSource(NPC), NPC.Center, new Vector2(0f, SixBombSpeed),
+                        ModContent.ProjectileType<SuperSeedBomb>(), SixBombDamage, 0, 255, 0, 0);
+                }
+            }
+            else
+            {
+                Vector2 target = player.Center + new Vector2(0f, -150f);
+                Vector2 move = (target - NPC.Center) * 0.1f;
+                if (move.Length() > 24f)
+                    move = move.SafeNormalize(Vector2.Zero) * 24f;
+                NPC.velocity = move;
             }
 
+            if (t % 10 == 0)
+                NPC.netUpdate = true;
 
+            if (t >= endTime)
+            {
+                NPC.velocity = Vector2.Zero;   
+                AI_Timer = 0;
+                AI_State = (float)ActionState.Attack7;
+            }
         }
         private void Attack7()
         {

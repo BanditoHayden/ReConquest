@@ -160,6 +160,11 @@ Items: {
 		DisplayName: Eight Trigrams Mirror
 		Tooltip: ""
 	}
+
+	HuntersMark: {
+		Tooltip: ""
+		DisplayName: Hunters Mark
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2

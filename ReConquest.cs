@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework.Graphics;
+using ReConquest.Assets.Common;
 using ReLogic.Content;
 using System;
 using System.Collections.Generic;
@@ -28,6 +29,14 @@ namespace ReConquest
                     string name = reader.ReadString();
                     if (Main.netMode == NetmodeID.Server)
                         global::ReConquest.Subworlds.TileBarrierSystem.Spawn(name);
+                    break;
+                case ArenaPackets.Activate:   // 1: client asks the server to start an arena
+                    if (Main.netMode == NetmodeID.Server)
+                        ModContent.GetInstance<ArenaSystem>().ReceiveActivate(reader);
+                    break;
+                case ArenaPackets.State:      // 2: server tells clients it started or stopped
+                    if (Main.netMode == NetmodeID.MultiplayerClient)
+                        ModContent.GetInstance<ArenaSystem>().ReceiveState(reader);
                     break;
             }
         }

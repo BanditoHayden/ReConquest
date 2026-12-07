@@ -1,4 +1,5 @@
 using Microsoft.Xna.Framework;
+using ReConquest.Assets.Common;
 using SubworldLibrary;
 using System;
 using System.Collections.Generic;
@@ -16,6 +17,8 @@ namespace ReConquest.Subworlds
         {
             if (!SubworldSystem.IsActive<DesertTemple>())
                 return;
+            Main.dayTime = false;
+            Main.time = 16200;
 
             Wiring.UpdateMech();
 
@@ -42,21 +45,53 @@ namespace ReConquest.Subworlds
     public class TempleMessageTrigger : TileTriggerPlayer
     {
         protected override Point TriggerTile => new Point(420, 413);
-        protected override int TriggerWidth => 3;
-
+        protected override int TriggerWidth => 5;
+        protected override int TriggerHeight => 2;
         protected override void OnStepOn()
         {
+
             Main.NewText("Worked.", Color.Orange);
 
-            // Builds the walls at the coordinates defined in TileBarrierSystem.Barriers.
             TileBarrierSystem.RequestSpawn("EntranceGate");
             TileBarrierSystem.RequestSpawn("EntranceGate2");
+           
+        StartArena();
+        }
+
+        private static readonly Point ArenaCenterTile = new Point(432, 426);
+        private const int ArenaWidthTiles = 40;
+        private const int ArenaHeightTiles = 30;
+
+        private static void StartArena()
+        {
+            var arena = ModContent.GetInstance<ArenaSystem>();
+
+            if (TempleFlags.ArenaTriggered || arena == null || arena.Active)
+                return;
+            TempleFlags.ArenaTriggered = true;
+
+            var info = new ArenaSpawnInfo(new List<int[]>(), 0);
+            info.Enemies.Add(new int[] { NPCID.Zombie, NPCID.Zombie, NPCID.Zombie, NPCID.Zombie });
+            info.Enemies.Add(new int[] { NPCID.Skeleton, NPCID.Skeleton, NPCID.Skeleton, NPCID.Skeleton });
+            info.Enemies.Add(new int[] { NPCID.GiantWalkingAntlion, NPCID.GiantWalkingAntlion, NPCID.GlowingSnail, NPCID.Squirrel });
+
+            Vector2 center = ArenaCenterTile.ToWorldCoordinates();
+
+            Vector2[] spawners =
+            {
+                center + new Vector2(-8, 0) * 16,
+                center + new Vector2(8, 0) * 16,
+                center
+            };
+
+            arena.RequestActivate(center, info, spawners, ArenaWidthTiles * 16, ArenaHeightTiles * 16, cameraFocus: new Point(420, 437).ToWorldCoordinates());
         }
     }
 
     public static class TempleFlags
     {
         public static bool GateOpen;
+        public static bool ArenaTriggered;
     }
 
     public class TileBarrier
@@ -124,6 +159,7 @@ namespace ReConquest.Subworlds
             initialized = false;
             Protected.Clear();
             TempleFlags.GateOpen = false;
+            TempleFlags.ArenaTriggered = false;
             foreach (TileBarrier b in Barriers)
             {
                 b.Raised = false;

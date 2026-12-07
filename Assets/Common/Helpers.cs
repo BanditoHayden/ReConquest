@@ -21,16 +21,12 @@ namespace ReConquest.Assets.Common
         }
         public abstract class TileTriggerPlayer : ModPlayer
         {
-            /// <summary>Tile coordinate of the solid tile the player steps onto.</summary>
             protected abstract Point TriggerTile { get; }
-
-            /// <summary> Called once each time the player steps onto the trigger.</summary>
             protected abstract void OnStepOn();
 
-            /// <summary>How many tiles wide the trigger is, starting at TriggerTile.X. Default 1.</summary>
             protected virtual int TriggerWidth => 1;
+            protected virtual int TriggerHeight => 1;
 
-            /// <summary>Where the trigger works. </summary>
             protected virtual bool IsActiveHere => SubworldSystem.IsActive<DesertTemple>();
 
             private bool onTrigger;
@@ -46,12 +42,11 @@ namespace ReConquest.Assets.Common
                 // The tile directly under the player's feet
                 int tileX = (int)(Player.Bottom.X / 16f);
                 int tileY = (int)(Player.Bottom.Y / 16f);
+                bool now = tileY >= TriggerTile.Y
+                     && tileY < TriggerTile.Y + TriggerHeight
+                     && tileX >= TriggerTile.X
+                     && tileX < TriggerTile.X + TriggerWidth;
 
-                bool now = tileY == TriggerTile.Y
-                        && tileX >= TriggerTile.X
-                        && tileX < TriggerTile.X + TriggerWidth;
-
-                // Only fire when stepping onto the trigger, not every frame while standing on it
                 if (now && !onTrigger)
                     OnStepOn();
 

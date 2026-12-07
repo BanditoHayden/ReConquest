@@ -1,310 +1,433 @@
-﻿using System;
+using Microsoft.Xna.Framework;
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Terraria;
-using Terraria.ModLoader;
-using Terraria.ModLoader.IO;
-using Microsoft.Xna.Framework;
-using Terraria.UI;
-using static Terraria.ModLoader.ModContent;
-using Microsoft.Xna.Framework.Graphics;
-using ReLogic.Content;
-using System.Security.Cryptography;
-using Terraria.ID;
 using Terraria.Audio;
-using Terraria.WorldBuilding;
-using Terraria.IO;
 using Terraria.DataStructures;
-using Point16 = Terraria.DataStructures.Point16;
-using Terraria.GameContent;
-using static Terraria.Player;
-using Terraria.Graphics.CameraModifiers;
 using Terraria.Graphics;
-using Terraria.Graphics.Shaders;
-using Terraria.ObjectData;
+using Terraria.Graphics.CameraModifiers;
+using Terraria.ID;
+using Terraria.ModLoader;
+using Terraria.UI;
 using static ReConquest.Assets.Common.CinematicSystem;
 
 namespace ReConquest.Assets.Common
 {
-    // Sample Activation Method
+    // Sample Activation Method (works in singleplayer and multiplayer)
     //
-    // ArenaSpawnInfo info = new ArenaSpawnInfo(new List<int[]>(), 0); <- initialize new spawn info
-    // info.Enemies.Add(new int[]{ NPCID.Zombie, NPCID.Zombie, NPCID.Zombie, NPCID.Zombie}); <- add wave 1
-    // ModContent.GetInstance<ArenaSystem>().ActivateArena(player.Center, info, new Vector2[]{ player.Center, player.Center + Vector2.UnitX * 150, player.Center - Vector2.UnitX * 150 }, 50 * 16, 50 * 16);
-public class ArenaSystem : ModSystem
-	{   
-        private bool isActive = false;
+    // ArenaSpawnInfo info = new ArenaSpawnInfo(new List<int[]>(), 0);                            <- new spawn info
+    // info.Enemies.Add(new int[] { NPCID.Zombie, NPCID.Zombie, NPCID.Zombie, NPCID.Zombie });    <- wave 1
+    // info.Enemies.Add(new int[] { NPCID.Skeleton, NPCID.Skeleton });                            <- wave 2 (any number of waves)
+    // ModContent.GetInstance<ArenaSystem>().RequestActivate(player.Bottom, info,
+    //     new Vector2[] { player.Center + Vector2.UnitX * 150, player.Center - Vector2.UnitX * 150 }, 50 * 16, 50 * 16);
 
-        private const float LightMax = 1000;
-        private const float SwingInit = MathHelper.PiOver4/3;
-        private const float SwingRange = MathHelper.Pi/2;
+   
+    public static class ArenaPackets
+    {
+        public const byte Activate = 1;
+        public const byte State = 2;   
+    }
+
+    public class ArenaSystem : ModSystem
+    {
+        private const float LightMax = 1000;    
+        private const bool BeamsPassThroughWalls = true; 
+        private const float SwingInit = MathHelper.PiOver4 / 3;
+        private const float SwingRange = MathHelper.Pi / 2;
         private const float SwingTime = 120;
 
-        private int maxNPCs = 3; //maximum number of npcs allowed at once (-1 = unlimited)
-        private ArenaSpawnInfo spawnInfo; //down
-        private Point[] ActivationWires; //coords of wires to activate
-        private Vector2 arenaCenter; //center world coord of the arena
-        private Vector2[] spawnPoints; //spawning positions of the arena
-        private Rectangle arenaArea; //dimensions of arena
-        private List<int> NPCs = new List<int>(); //active npc.whoami
-        private int currentWave = 0; //yeah
-        private int SpawnQueueIndex = 0; //yeah
-        private int timer = 0; //main timer
-        private int spawnTimer; //cooldown in ticks between waves
-        private int spawnLocation; //cycles through spawners
-        private bool wavesCompleted = false;
-        //hi goose
+        private const int WaveDelay = 360;  
+        private const int SpawnDelay = 20;   
+        private const int MaxDuration = 6000; 
+        private bool isActive = false;
+        private Vector2 arenaCenter; 
+        private Vector2 cameraFocus;
+        private Rectangle arenaArea; 
+        private int timer = 0;    
 
-        public override void NetSend(BinaryWriter writer)
+        private int maxEnemies = 3;       
+        private ArenaSpawnInfo spawnInfo;
+        private Vector2[] spawnPoints;    
+        private readonly List<int> NPCs = new List<int>(); 
+        private int currentWave = 0;
+        private int SpawnQueueIndex = 0;
+        private int spawnTimer = 0;         
+        private int spawnLocation = 0;       
+        private bool wavesCompleted = false;
+
+        public bool Active => isActive;
+        public Rectangle Area => arenaArea;
+
+
+        private void WriteState(BinaryWriter writer)
         {
-            base.NetSend(writer);
+            writer.Write(isActive);
+            writer.Write(arenaCenter.X);
+            writer.Write(arenaCenter.Y);
+            writer.Write(arenaArea.Width);
+            writer.Write(arenaArea.Height);
+            writer.Write(cameraFocus.X);
+            writer.Write(cameraFocus.Y);
         }
-        public override void NetReceive(BinaryReader reader)
+
+        private void ReadState(BinaryReader reader, bool playIntro)
         {
-            base.NetReceive(reader);
-        }//TODO sync
+            bool active = reader.ReadBoolean();
+            Vector2 center = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            int width = reader.ReadInt32();
+            int height = reader.ReadInt32();
+            cameraFocus = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+
+            bool starting = active && !isActive;
+            isActive = active;
+            SetArea(center, width, height);
+            if (starting)
+            {
+                timer = 0;
+                if (playIntro) StartClientEffects();
+            }
+        }
+
+        public override void NetSend(BinaryWriter writer) => WriteState(writer);
+        public override void NetReceive(BinaryReader reader) => ReadState(reader, false);
+
+        public void ReceiveState(BinaryReader reader) => ReadState(reader, true);
+
+        private void BroadcastState()
+        {
+            if (Main.netMode != NetmodeID.Server) return;
+            ModPacket packet = Mod.GetPacket();
+            packet.Write(ArenaPackets.State);
+            WriteState(packet);
+            packet.Send();
+        }
+
+        public void ReceiveActivate(BinaryReader reader)
+        {
+            Vector2 center = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            int width = reader.ReadInt32();
+            int height = reader.ReadInt32();
+            int maxEnemies = reader.ReadInt32();
+            Vector2? focus = reader.ReadBoolean() ? new Vector2(reader.ReadSingle(), reader.ReadSingle()) : (Vector2?)null;
+
+            int waveCount = Math.Clamp(reader.ReadInt32(), 0, 64);
+            var waves = new List<int[]>(waveCount);
+            for (int w = 0; w < waveCount; w++)
+            {
+                int len = Math.Clamp(reader.ReadInt32(), 0, 256);
+                int[] wave = new int[len];
+                for (int k = 0; k < len; k++) wave[k] = reader.ReadInt32();
+                waves.Add(wave);
+            }
+
+            int spawnerCount = Math.Clamp(reader.ReadInt32(), 0, 64);
+            Vector2[] spawners = new Vector2[spawnerCount];
+            for (int s = 0; s < spawnerCount; s++)
+                spawners[s] = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+
+            if (isActive)
+                return; 
+
+            ActivateArena(center, new ArenaSpawnInfo(waves, 0), spawners, width, height, null, maxEnemies, focus);
+        }
+
+       
+        public void RequestActivate(Vector2 center, ArenaSpawnInfo info, Vector2[] spawners = null, int width = 0, int height = 0, int maxEnemies = 3, Vector2? cameraFocus = null)
+        {
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                ActivateArena(center, info, spawners, width, height, null, maxEnemies, cameraFocus);
+                return;
+            }
+
+            ModPacket packet = Mod.GetPacket();
+            packet.Write(ArenaPackets.Activate);
+            packet.Write(center.X);
+            packet.Write(center.Y);
+            packet.Write(width);
+            packet.Write(height);
+            packet.Write(maxEnemies);
+            packet.Write(cameraFocus.HasValue);
+            if (cameraFocus.HasValue)
+            {
+                packet.Write(cameraFocus.Value.X);
+                packet.Write(cameraFocus.Value.Y);
+            }
+
+            var waves = info.Enemies ?? new List<int[]>();
+            packet.Write(waves.Count);
+            foreach (int[] wave in waves)
+            {
+                packet.Write(wave.Length);
+                foreach (int id in wave) packet.Write(id);
+            }
+
+            spawners ??= new[] { center };
+            packet.Write(spawners.Length);
+            foreach (Vector2 s in spawners)
+            {
+                packet.Write(s.X);
+                packet.Write(s.Y);
+            }
+            packet.Send();
+        }
+
+
+        private void SetArea(Vector2 center, int width, int height)
+        {
+            arenaCenter = center;
+            arenaArea = new Rectangle((int)(center.X - width / 2f), (int)(center.Y - height / 2f), width, height);
+        }
+
+        private void StartClientEffects()
+        {
+            if (Main.dedServ) return;
+            SoundEngine.PlaySound(new SoundStyle("ReConquest/Assets/Sounds/ArenaOpen")
+            {
+                Volume = 0.5f,
+                PitchVariance = 0.1f
+            }, arenaCenter);
+
+            var cinematic = ModContent.GetInstance<CinematicSystem>();
+            Player player = Main.LocalPlayer;
+            cinematic?.PanCamera(player.Center, cameraFocus, 300, 120, 300, EasingStyle.easeInOut, false);
+        }
 
         private void UpdateLights()
-		{
+        {
             Vector2 LeftLight = arenaCenter + new Vector2(-10, -20) * 16;
             Vector2 RightLight = arenaCenter + new Vector2(10, -20) * 16;
 
-            float rotation = (float)((SwingRange - SwingInit) * Math.Sin(MathHelper.Pi * timer/SwingTime));
+            float rotation = (float)((SwingRange - SwingInit) * Math.Sin(MathHelper.Pi * timer / SwingTime));
             Vector2 direction = Vector2.UnitX.RotatedBy(rotation + MathHelper.PiOver2);
-            Vector2 direction2 =  Vector2.UnitX.RotatedBy(-rotation + MathHelper.PiOver2);
+            Vector2 direction2 = Vector2.UnitX.RotatedBy(-rotation + MathHelper.PiOver2);
 
             DelegateMethods.v3_1 = Color.Purple.ToVector3() * 2;
-            Utils.PlotTileLine(LeftLight, LeftLight + direction * PerformBeamHitscan(LeftLight, direction), 1, new Utils.TileActionAttempt(DelegateMethods.CastLight));
-            Utils.PlotTileLine(RightLight, RightLight + direction2 * PerformBeamHitscan(RightLight, direction2), 1, new Utils.TileActionAttempt(DelegateMethods.CastLight));
+            float leftLength = BeamsPassThroughWalls ? LightMax : PerformBeamHitscan(LeftLight, direction);
+            float rightLength = BeamsPassThroughWalls ? LightMax : PerformBeamHitscan(RightLight, direction2);
+
+            Utils.PlotTileLine(LeftLight, LeftLight + direction * leftLength, 1, new Utils.TileActionAttempt(DelegateMethods.CastLight));
+            Utils.PlotTileLine(RightLight, RightLight + direction2 * rightLength, 1, new Utils.TileActionAttempt(DelegateMethods.CastLight));
         }
+
         private float PerformBeamHitscan(Vector2 lightPos, Vector2 direction)
         {
-            Vector2 samplingPoint = lightPos;
             float[] laserScanResults = new float[3];
-            Collision.LaserScan(samplingPoint, direction, 1, LightMax, laserScanResults);
-            float averageLengthSample = 0f;
-            for (int i = 0; i < laserScanResults.Length; ++i)
-            {
-                averageLengthSample += laserScanResults[i];
-            }
-            averageLengthSample /= 3;
+            Collision.LaserScan(lightPos, direction, 1, LightMax, laserScanResults);
+            return laserScanResults.Average();
+        }
 
-            return averageLengthSample;
-        }
-        private void closeDoors()
+
+     
+
+        private static bool IsArenaEnemy(int index)
         {
-            //actuate doors or otherwise block the player from leaving while arena is active
+            if (index < 0 || index >= Main.maxNPCs) return false;
+            NPC npc = Main.npc[index];
+            return npc.active && npc.TryGetGlobalNPC(out ArenaNPC arena) && arena.isArenaEnemy;
         }
+
         private void UpdateSpawning()
         {
-            
-            for (int i = NPCs.Count(); i < maxNPCs; i++)
+            if (spawnInfo.numWaves == 0 || spawnPoints == null || spawnPoints.Length == 0)
+                return;
+
+            NPCs.RemoveAll(i => !IsArenaEnemy(i));
+
+            if (spawnTimer > 0)
             {
-                if (SpawnQueueIndex < spawnInfo.Enemies[currentWave].Count() && --spawnTimer <= 0)
+                spawnTimer--;
+                return;
+            }
+
+            int[] wave = spawnInfo.Enemies[currentWave];
+
+            if (SpawnQueueIndex < wave.Length)
+            {
+                if (maxEnemies >= 0 && NPCs.Count >= maxEnemies)
+                    return;
+
+                int type = wave[SpawnQueueIndex];
+                Vector2 pos = spawnPoints[spawnLocation % spawnPoints.Length];
+                int height = ContentSamples.NpcsByNetId.TryGetValue(type, out NPC sample) ? sample.height : 0;
+
+                // NewNPC's Y is the npc's bottom, so this centers it on the spawn point
+                int index = NPC.NewNPC(new FromArena(), (int)pos.X, (int)pos.Y + height / 2, type);
+                if (index >= Main.maxNPCs)
                 {
-                    Vector2 spawnPos = spawnPoints[spawnLocation];
-                    int Type = spawnInfo.Enemies[currentWave][SpawnQueueIndex];
-                    int a = NPC.NewNPC(NPC.GetSource_NaturalSpawn(), ((int)spawnPos.X), ((int)spawnPos.Y + ContentSamples.NpcsByNetId[Type].height/2), Type);
-                    NPCs.Add(a);
-                    SpawnQueueIndex += 1;
-                    if (spawnLocation++ == spawnPoints.Count()-1)
-                    {
-                        spawnLocation = 0;
-                    }
+                    spawnTimer = 60; 
+                    return;
                 }
+
+                NPCs.Add(index);
+                SpawnQueueIndex++;
+                spawnLocation = (spawnLocation + 1) % spawnPoints.Length;
+                spawnTimer = SpawnDelay;
             }
-            if (SpawnQueueIndex > spawnInfo.Enemies[currentWave].Count()-1 && NPCs.Count() == 0 && currentWave <= spawnInfo.numWaves + 1)
+            else if (NPCs.Count == 0)
             {
-                queueNextWave();
-            } else if (SpawnQueueIndex > spawnInfo.Enemies[currentWave].Count() - 1 && NPCs.Count() == 0 && currentWave > spawnInfo.numWaves)
-            {
-                wavesCompleted = !!!!!!!false; //true
-            }
-            List<int> ints = new List<int>();
-            foreach (int i in NPCs)
-            {
-                var a = Main.npc[i];
-                if (!a.active)
-                {
-                    ints.Add(i);
-                }
-            }
-            foreach (var i in ints)
-            {
-                if (NPCs.Contains(i))
-                    NPCs.Remove(i);
+                if (currentWave >= spawnInfo.numWaves - 1)
+                    wavesCompleted = true;
+                else
+                    QueueNextWave();
             }
         }
-        void queueNextWave()
+
+        private void QueueNextWave()
         {
-            spawnTimer = 360;
-            currentWave += 1;
+            spawnTimer = WaveDelay;
+            currentWave++;
             SpawnQueueIndex = 0;
         }
-        /// <summary>
-        /// Creates arena effects and spawns enemies
-        /// </summary>
-        /// <param name="spawns">SpawnInfo, use SpawnInfo.none to prevent spawning</param>
-        /// <param name="ArenaCenter">The center tile coord of the arena</param>
-        /// <param name="spawners">List of positions that enemies will spawn on top of relative to the arena's center</param>
-        /// <param name="wires">Coords of wires that activate when this method is called</param>
-        public void ActivateArena(Vector2 ArenaCenter, ArenaSpawnInfo spawns, Vector2[] spawners = null, int width = 0, int height = 0, Point[] wires = null)
+
+       
+        public void ActivateArena(Vector2 ArenaCenter, ArenaSpawnInfo spawns, Vector2[] spawners = null, int width = 0, int height = 0, Point[] wires = null, int maxEnemies = 3, Vector2? cameraFocus = null)
         {
-            spawnInfo = spawns;
-            arenaCenter = ArenaCenter;
-            isActive = true;
-            arenaArea = new Rectangle((int)(arenaCenter.X - width / 2), (int)(arenaCenter.Y - height / 2), width, height);
-            spawnPoints = spawners;
-            ActivationWires = wires;
-            timer = 0;
-            wavesCompleted = false;
-        }
-        public override void PreUpdateWorld()
-        {
-            var player = Main.LocalPlayer;
-            var ArenaPlayer = Main.LocalPlayer.GetModPlayer<ArenaPlayer>();
-            var Cinematic = GetInstance<CinematicSystem>();
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                RequestActivate(ArenaCenter, spawns, spawners, width, height, maxEnemies, cameraFocus);
+                return;
+            }
+
             if (isActive)
-            {
-                /*
-                foreach (var wire in ActivationWires)
-                {
-                    //Wiring.TripWire(wire.X, wire.Y, 1, 1);
-                    
-                }*/
-                if (timer == 0)
-                {
-                    Cinematic.PanCamera(player.Center, player.Center + Vector2.UnitX * 160, 300, 120, 300, EasingStyle.easeInOut, true);
-                }
+                closeArena(); // clears the old arena's enemies and state
 
-                UpdatePlayer();
-                UpdateSpawning();
-                UpdateLights();
-                
+            spawnInfo = spawns;
+            spawnPoints = (spawners == null || spawners.Length == 0) ? new[] { ArenaCenter } : spawners;
+            this.maxEnemies = maxEnemies;
+            SetArea(ArenaCenter, width, height);
+            this.cameraFocus = cameraFocus ?? ArenaCenter;
 
-                if (timer >= 6000)
-                {
-                    closeArena();
-                }
-                if (wavesCompleted)
-                {
-                    closeArena();
-                }
-            }
-
-            timer++;
-        }
-        public void UpdatePlayer()
-        {
-            for (int i = 0; i < Main.maxPlayers; i++)
-            {
-                if (arenaArea.Contains(((int)Main.player[i].Center.X), ((int)Main.player[i].Center.Y)))
-                {
-                    Main.player[i].GetModPlayer<ArenaPlayer>().inArena = true;
-                }
-            }
-        }
-        public void closeArena()
-        {
-
-            //reset effects
-            Main.LocalPlayer.GetModPlayer<ArenaPlayer>().inArena = false;
-            isActive = false;
-            foreach (int nPC in NPCs)
-            {
-                var a = Main.npc[nPC];
-                a.StrikeInstantKill();
-            }
             NPCs.Clear();
             currentWave = 0;
             SpawnQueueIndex = 0;
+            spawnTimer = 0;
+            spawnLocation = 0;
+            wavesCompleted = false;
+            timer = 0;
+            isActive = true;
+
+            BroadcastState();
+            StartClientEffects(); 
+        }
+
+        public override void PreUpdateWorld()
+        {
+            if (!isActive)
+                return;
+
+           
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                UpdateSpawning();
+
+                if (wavesCompleted || timer >= MaxDuration)
+                    closeArena();
+            }
+
+            if (isActive && !Main.dedServ)
+                UpdateLights();
+
+            timer++;
+        }
+
+        public void closeArena()
+        {
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+            {
+                foreach (int i in NPCs)
+                {
+                    if (!IsArenaEnemy(i)) continue;
+                    Main.npc[i].StrikeInstantKill();
+                    if (Main.netMode == NetmodeID.Server)
+                        NetMessage.SendData(MessageID.SyncNPC, number: i);
+                }
+            }
+
+            NPCs.Clear();
+            currentWave = 0;
+            SpawnQueueIndex = 0;
+            spawnTimer = 0;
+            isActive = false;
+            BroadcastState();
+        }
+
+        public override void OnWorldUnload()
+        {
+            isActive = false;
+            NPCs.Clear();
+            currentWave = 0;
+            SpawnQueueIndex = 0;
+            spawnTimer = 0;
+            wavesCompleted = false;
+            timer = 0;
         }
     }
+
     public class ArenaPlayer : ModPlayer
     {
         public bool inArena = false;
         public bool cinematic = false;
-        public override bool CanUseItem(Item item)
-        {
-            //block items here
-            return base.CanUseItem(item);
-        }
-        public override void PreUpdate()
-        {
-        }
+
+       
+
         public override void PostUpdate()
         {
-            inArena = false;
-            base.PostUpdate();
+            var arena = ModContent.GetInstance<ArenaSystem>();
+            inArena = arena != null && arena.Active && arena.Area.Contains(Player.Center.ToPoint());
         }
     }
+
     public class ArenaNPC : GlobalNPC
     {
-        private bool isArenaEnemy;
+        public bool isArenaEnemy;
         public override bool InstancePerEntity => true;
 
         public override void OnSpawn(NPC npc, IEntitySource source)
         {
-            if (source != null)
+            if (source != null && source.Context == "ReConquest/ArenaEnemy")
             {
-                if (source.Context == "ReConquest/ArenaEnemy")
-                {
-                    isArenaEnemy = true;
-                    npc.dontCountMe = true;
-                }
+                isArenaEnemy = true;
+                npc.dontCountMe = true;
             }
         }
-        public override void ModifyNPCLoot(NPC npc, NPCLoot npcLoot)
-        {
-            if (isArenaEnemy)
-            {
-                foreach (var i in npcLoot.Get())
-                {
-                    npcLoot.Remove(i);
-                }
-            }
-        }
+
+        public override bool PreKill(NPC npc) => !isArenaEnemy;
+
         public override bool CheckActive(NPC npc)
         {
             if (isArenaEnemy)
-            {
-                return false;
-            }
+                return false; // never despawn
             return base.CheckActive(npc);
         }
     }
+
     public class FromArena : IEntitySource
     {
         public string Context => "ReConquest/ArenaEnemy";
     }
-    /// <summary>
-    /// use ArenaSpawnInfo.none for no spawning
-    /// </summary>
+
+   
     public struct ArenaSpawnInfo
     {
         public List<int[]> Enemies;
-        readonly public int numWaves;
         public float waveTime;
 
-        /// <summary>
-        /// Contains information about enemy spawning in an arena
-        /// </summary>
-        /// <param name="enemies">An array of int arrays containing the NPCIDs of the spawned enemies in each wave in spawning order </param>
-        /// <param name="wavetime">The duration of each wave in seconds</param>
+      
+        public int numWaves => Enemies?.Count ?? 0;
+
         public ArenaSpawnInfo(List<int[]> enemies, float wavetime)
         {
-            Enemies = enemies;
+            Enemies = enemies ?? new List<int[]>();
             waveTime = wavetime;
-
-            numWaves = enemies.Count();
         }
 
-        public static ArenaSpawnInfo none => new ArenaSpawnInfo(new List<int[]>(),0); //empty spawn info
+        public static ArenaSpawnInfo none => new ArenaSpawnInfo(new List<int[]>(), 0); //empty spawn info
     }
-    [Autoload(Side = ModSide.Client)] // This attribute makes this class only load on a particular side. Naturally this makes sense here since UI should only be a thing clientside. Be wary though that accessing this class serverside will error
+
+    [Autoload(Side = ModSide.Client)] 
     public class CinematicSystem : ModSystem
     {
         private int UIHideTimer;
@@ -314,77 +437,68 @@ public class ArenaSystem : ModSystem
         public override void PostUpdatePlayers()
         {
             if (Main.MouseScreen == oldMouseScreen)
-            {
                 stillCursor++;
-            }
             else
-            {
                 stillCursor = 0;
-            }
             oldMouseScreen = Main.MouseScreen;
         }
+
         public override void UpdateUI(GameTime gameTime)
         {
-            
             if (UIHideTimer > 0)
                 --UIHideTimer;
         }
 
-        // Adding a custom layer to the vanilla layer list that will call .Draw on your interface if it has a state
-        // Setting the InterfaceScaleType to UI for appropriate UI scaling
         public override void ModifyInterfaceLayers(List<GameInterfaceLayer> layers)
         {
-            if (UIHideTimer > 0 || UIHideTimer == -1)
-                foreach (var layer in layers)
+            if (UIHideTimer == 0)
+                return;
+
+            foreach (var layer in layers)
+            {
+                string name = layer.Name;
+
+                if (name == "Vanilla: Cursor")
                 {
-                    if (layer.Name.ToLower() == "vanilla: cursor" && stillCursor > 60)
-                    {
-                        layer.Active = false;
-                    } else { continue; }
-                    if (layer.Name.ToLower() != "vanilla: settings button" || layer.Name.ToLower() == "vanilla: ingame options")
-                        layer.Active = false;
+                    if (stillCursor > 60) layer.Active = false;
+                    continue;
                 }
+
+                if (name == "Vanilla: Ingame Options" || name == "Vanilla: Settings Button" || name.StartsWith("Vanilla: Interface Logic"))
+                    continue;
+
+                layer.Active = false;
+            }
         }
-        /// <summary>
-        /// Pans your camera from the start position to the end position.
-        /// <br/>
-        /// Dont start a new <see cref="PanCameraModifier"/> before the last one is finished or the old one will be interuppted.
-        /// </summary>
-        /// <param name="startPosition">World Postion</param>
-        /// <param name="endPostion">World Postion</param>
-        /// <param name="framesToEnd">How long it takes to pan to the <paramref name="endPostion"/> in frames (1 frame = 1/60 second)</param>
-        /// <param name="FramesToRest">How long the camera rests at the <paramref name="endPostion"/> in frames (1 frame = 1/60 second)</param>
-        /// <param name="FramesToReturn">How long it takes to pan from the <paramref name="endPostion"/> to the <paramref name="startPosition"/> in frames (1 frame = 1/60 second)</param>
+
+        
         public void PanCamera(Vector2 startPosition, Vector2 endPostion, int framesToEnd, int FramesToRest, int FramesToReturn, EasingStyle style, bool hideUI = false)
         {
-            UIHideTimer += framesToEnd + FramesToRest + FramesToReturn;
-            var a = new PanCameraModifier(startPosition - Main.screenPosition, endPostion - Main.screenPosition, framesToEnd, FramesToReturn, FramesToRest, style, FullName);
-            Main.instance.CameraModifiers.Add(a);
+            if (hideUI && UIHideTimer != -1) // -1 = hidden indefinitely, leave it
+                UIHideTimer = Math.Max(UIHideTimer, framesToEnd + FramesToRest + FramesToReturn);
+
+            var modifier = new PanCameraModifier(startPosition - Main.screenPosition, endPostion - Main.screenPosition, framesToEnd, FramesToReturn, FramesToRest, style, FullName);
+            Main.instance.CameraModifiers.Add(modifier);
         }
+
         public void ShakeCamera(Vector2 start, float strength, int frames)
         {
             PunchCameraModifier modifier = new PunchCameraModifier(start, (Main.rand.NextFloat() * ((float)Math.PI * 2f)).ToRotationVector2(), strength, 6f, frames, 1000f, FullName);
             Main.instance.CameraModifiers.Add(modifier);
         }
 
-        /// <summary>
-        /// Hide all UI for <paramref name="duration"/> frames. Leave at -1 for indefinent.
-        /// </summary>
-        /// <param name="duration"></param>
+        
         public void HideAllUI(int duration = -1)
         {
             UIHideTimer = duration;
         }
-        /// <summary>
-        /// Shows all UI if UI is hidden.
-        /// </summary>
+
         public void ShowAllUI()
         {
             UIHideTimer = 0;
         }
-        /// <summary>
-        /// Easing function types for panning 
-        /// </summary>
+
+     
         public enum EasingStyle
         {
             linear,
@@ -393,20 +507,15 @@ public class ArenaSystem : ModSystem
             easeInOut,
         }
     }
+
     public class PanCameraModifier : ICameraModifier
     {
         private int _goFrames;
-
         private int _returnFrames;
-
         private int _framesLasted;
-
         private int _focusFrames;
-
         private EasingStyle _style;
-
         private Vector2 _startPosition;
-
         private Vector2 _endPosition;
 
         public string UniqueIdentity { get; private set; }
@@ -424,12 +533,16 @@ public class ArenaSystem : ModSystem
 
             UniqueIdentity = uniqueIdentity;
         }
+
         public float Ease(float value)
         {
+            value = MathHelper.Clamp(value, 0f, 1f);
             switch (_style)
             {
-                case EasingStyle.linear:
-                    return value;
+                case EasingStyle.easeIn:
+                    return value * value;
+                case EasingStyle.easeOut:
+                    return 1f - (1f - value) * (1f - value);
                 case EasingStyle.easeInOut:
                     if (value <= 0.5f)
                         return 2.0f * value * value;
@@ -439,32 +552,25 @@ public class ArenaSystem : ModSystem
                     return value;
             }
         }
+
         public void Update(ref CameraInfo cameraInfo)
         {
             Vector2 direction = _startPosition.DirectionTo(_endPosition);
             float distance = _startPosition.Distance(_endPosition);
-            float num1 = Ease((float)_framesLasted / _goFrames);
-            float num2 = 1-Ease((float)(_framesLasted - _goFrames - _focusFrames) / _returnFrames);
+            float num1 = Ease((float)_framesLasted / Math.Max(_goFrames, 1));
+            float num2 = 1 - Ease((float)(_framesLasted - _goFrames - _focusFrames) / Math.Max(_returnFrames, 1));
             ref Vector2 cameraPosition = ref cameraInfo.CameraPosition;
+
             if (_framesLasted <= _goFrames)
-            {
                 cameraPosition += direction * distance * num1;
-            }
-            if (_framesLasted > _goFrames && _framesLasted <= _goFrames + _focusFrames)
-            {
+            else if (_framesLasted <= _goFrames + _focusFrames)
                 cameraPosition += direction * distance;
-            }
-            if (_framesLasted > _goFrames + _focusFrames)
-            {
+            else
                 cameraPosition += direction * distance * num2;
-            }
 
             _framesLasted++;
             if (_framesLasted >= _goFrames + _focusFrames + _returnFrames)
-            {
                 Finished = true;
-            }
         }
     }
 }
-

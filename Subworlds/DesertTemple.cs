@@ -27,16 +27,15 @@ namespace ReConquest.Subworlds
             new PassLegacy("Setup", (progress, _) =>
             {
                 progress.Message = "Preparing the desert";
-                Main.spawnTileX = 280;
-                Main.spawnTileY = 163; // verify this is open air
+                Main.spawnTileX = 217;
+                Main.spawnTileY = 207; 
                 Main.worldSurface = 225;
-                Main.rockLayer = 243;
+                Main.rockLayer = 600;
                 progress.Set(1f);
             }, 2f),
 
-            StructurePass("Upper",  "Carving the upper temple", "Structures/DesertTempleUpper",  173, 20f),
-            StructurePass("Middle", "Building the inner halls", "Structures/DesertTempleMiddle", 243, 35f),
-            StructurePass("Lower",  "Digging the lower vaults", "Structures/DesertTempleLower",  397, 43f),
+            StructurePass("Upper",  "Carving the upper temple", "Structures/AncientCity",  173, 20f),
+           
 
             new PassLegacy("Fix Sensors", (progress, _) =>
             {

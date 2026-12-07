@@ -19,7 +19,6 @@
 		</Reference>
 	</ItemGroup>
 	<ItemGroup>
-	  <Folder Include="NewFolder\" />
 	</ItemGroup>
 
 	<!-- References -->

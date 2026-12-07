@@ -1,48 +1,22 @@
-﻿using SubworldLibrary;
+using Microsoft.Xna.Framework;
+using SubworldLibrary;
 using System;
 using System.Collections.Generic;
-using System.Text;
 using Terraria;
 using Terraria.DataStructures;
-using Terraria.GameContent.Tile_Entities;
 using Terraria.ID;
 using Terraria.ModLoader;
+using static ReConquest.Assets.Common.Helpers;
 
 namespace ReConquest.Subworlds
 {
     internal class SubworldSystems : ModSystem
     {
-        private int lastInactive = -1, lastOn = -1;
         public override void PreUpdateWorld()
         {
-
-            bool active = SubworldSystem.IsActive<DesertTemple>();
-                       
-
-            if (Main.GameUpdateCount % 60 == 0)
-                Mod.Logger.Info($"[SubworldSystems] PreUpdateWorld netMode={Main.netMode} active={active}");
-
-            if (!active)
+            if (!SubworldSystem.IsActive<DesertTemple>())
                 return;
-            if (Main.GameUpdateCount % 30 == 0)
-            {
-                int inactive = 0, sensorsOn = 0;
-                for (int i = 0; i < Main.maxTilesX; i++)
-                    for (int j = 0; j < Main.maxTilesY; j++)
-                    {
-                        Tile t = Main.tile[i, j];
-                        if (t.HasTile && t.HasActuator && t.IsActuated) inactive++;
-                    }
-                foreach (TileEntity te in TileEntity.ByID.Values)
-                    if (te is TELogicSensor s && s.On) sensorsOn++;
 
-                if (inactive != lastInactive || sensorsOn != lastOn)
-                {
-                    Mod.Logger.Info($"[Wiring] switched-off actuated blocks={inactive}, sensors on={sensorsOn}");
-                    lastInactive = inactive;
-                    lastOn = sensorsOn;
-                }
-            }
             Wiring.UpdateMech();
 
             TileEntity.UpdateStart();
@@ -64,48 +38,185 @@ namespace ReConquest.Subworlds
             }
         }
     }
+  
+    public class TempleMessageTrigger : TileTriggerPlayer
+    {
+        protected override Point TriggerTile => new Point(420, 413);
+        protected override int TriggerWidth => 3;
+
+        protected override void OnStepOn()
+        {
+            Main.NewText("Worked.", Color.Orange);
+
+            // Builds the walls at the coordinates defined in TileBarrierSystem.Barriers.
+            TileBarrierSystem.RequestSpawn("EntranceGate");
+            TileBarrierSystem.RequestSpawn("EntranceGate2");
+        }
+    }
+
+    public static class TempleFlags
+    {
+        public static bool GateOpen;
+    }
+
+    public class TileBarrier
+    {
+        public readonly string Name;
+        public readonly Rectangle Area;      
+        public readonly ushort TileType;
+        public readonly Func<bool> OpenWhen; 
+        public readonly bool StartRaised;  
+
+        internal bool Raised;
+        internal bool Open;
+        internal readonly List<Point> Placed = new List<Point>();
+
+        public TileBarrier(string name, Rectangle area, ushort tileType, Func<bool> openWhen, bool startRaised = true)
+        {
+            Name = name;
+            Area = area;
+            TileType = tileType;
+            OpenWhen = openWhen;
+            StartRaised = startRaised;
+        }
+    }
+
+    public class TileBarrierSystem : ModSystem
+    {
+        private static readonly List<TileBarrier> Barriers = new List<TileBarrier>
+        {
+            new TileBarrier("EntranceGate",  new Rectangle(418, 409, 2, 6), TileID.GrayBrick, () => false, startRaised: false),
+            new TileBarrier("EntranceGate2", new Rectangle(446, 438, 2, 6), TileID.GrayBrick, () => false, startRaised: false)
+        };
+
+        private static readonly HashSet<long> Protected = new HashSet<long>();
+        private static bool initialized;
+
+        private static long Key(int x, int y) => ((long)x << 32) | (uint)y;
+
+        public static bool IsBarrierTile(int x, int y) => Protected.Contains(Key(x, y));
+
+        public static void RequestSpawn(string name)
+        {
+            if (Main.netMode == NetmodeID.MultiplayerClient)
+            {
+                ModPacket packet = ModContent.GetInstance<ReConquest>().GetPacket();
+                packet.Write((byte)0);   
+                packet.Write(name);
+                packet.Send();
+            }
+            else
+            {
+                Spawn(name);
+            }
+        }
+        public static void Spawn(string name)
+        {
+            foreach (TileBarrier b in Barriers)
+            {
+                if (b.Name == name && !b.Raised && !b.Open)
+                    Raise(b);
+            }
+        }
+
+        public override void OnWorldUnload()
+        {
+            initialized = false;
+            Protected.Clear();
+            TempleFlags.GateOpen = false;
+            foreach (TileBarrier b in Barriers)
+            {
+                b.Raised = false;
+                b.Open = false;
+                b.Placed.Clear();
+            }
+        }
+
+        public override void PreUpdateWorld()
+        {
+            if (!SubworldSystem.IsActive<DesertTemple>())
+                return;
+
+            if (!initialized)
+            {
+                foreach (TileBarrier b in Barriers)
+                {
+                    if (b.StartRaised)
+                        Raise(b);
+                }
+                initialized = true;
+            }
+
+            if (Main.GameUpdateCount % 20 != 0)
+                return;
+
+            foreach (TileBarrier b in Barriers)
+            {
+                if (b.Raised && !b.Open && b.OpenWhen())
+                    Lower(b);
+            }
+        }
+
+        private static void Raise(TileBarrier b)
+        {
+            b.Raised = true;
+            b.Placed.Clear();
+
+            for (int x = b.Area.Left; x < b.Area.Right; x++)
+                for (int y = b.Area.Top; y < b.Area.Bottom; y++)
+                {
+                    if (!WorldGen.InWorld(x, y, 10))
+                        continue;
+
+                    Tile t = Main.tile[x, y];
+                    if (t.HasTile)
+                        continue;
+
+                    t.HasTile = true;
+                    t.TileType = b.TileType;
+                    WorldGen.SquareTileFrame(x, y, true);
+
+                    b.Placed.Add(new Point(x, y));
+                    Protected.Add(Key(x, y));
+                }
+
+            Sync(b);
+        }
+
+        private static void Lower(TileBarrier b)
+        {
+            b.Open = true;
+
+            foreach (Point p in b.Placed)
+                Protected.Remove(Key(p.X, p.Y));
+
+            foreach (Point p in b.Placed)
+                WorldGen.KillTile(p.X, p.Y, false, false, true);
+
+            b.Placed.Clear();
+            Sync(b);
+        }
+
+        private static void Sync(TileBarrier b)
+        {
+            if (Main.netMode == NetmodeID.Server)
+                NetMessage.SendTileSquare(-1, b.Area.X, b.Area.Y, b.Area.Width, b.Area.Height);
+        }
+    }
+
     public class SubworldNPC : GlobalNPC
     {
-
         public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)
         {
             if (SubworldSystem.IsActive<DesertTemple>())
             {
                 pool.Clear();
-               
             }
         }
+
         public override void EditSpawnRate(Player player, ref int spawnRate, ref int maxSpawns)
         {
             base.EditSpawnRate(player, ref spawnRate, ref maxSpawns);
-        }
-    }
-
-    public class SensorInfoCommand : ModCommand
-    {
-        public override CommandType Type => CommandType.Chat;
-        public override string Command => "sensorinfo";
-
-        public override void Action(CommandCaller caller, string input, string[] args)
-        {
-            int px = (int)(caller.Player.Center.X / 16f), py = (int)(caller.Player.Center.Y / 16f);
-            foreach (var kv in TileEntity.ByPosition)
-            {
-                if (kv.Value.GetType().Name != "TELogicSensor") continue;
-                if (Math.Abs(kv.Key.X - px) >= 15 || Math.Abs(kv.Key.Y - py) >= 15) continue;
-
-                Tile t = Main.tile[kv.Key.X, kv.Key.Y];
-                var sb = new System.Text.StringBuilder();
-                foreach (var f in kv.Value.GetType().GetFields(
-                    System.Reflection.BindingFlags.Instance |
-                    System.Reflection.BindingFlags.Public |
-                    System.Reflection.BindingFlags.NonPublic))
-                {
-                    sb.Append($"{f.Name}={f.GetValue(kv.Value)}, ");
-                }
-
-                Mod.Logger.Info($"[SensorInfo] {kv.Key.X},{kv.Key.Y}: frameX={t.TileFrameX}, frameY={t.TileFrameY}, {sb}");
-            }
         }
     }
 }

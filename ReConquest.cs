@@ -18,7 +18,19 @@ namespace ReConquest
 	public class ReConquest : Mod
     {
         public static ReConquest Instance;
+        public override void HandlePacket(BinaryReader reader, int whoAmI)
+        {
+            byte type = reader.ReadByte();
 
+            switch (type)
+            {
+                case 0:
+                    string name = reader.ReadString();
+                    if (Main.netMode == NetmodeID.Server)
+                        global::ReConquest.Subworlds.TileBarrierSystem.Spawn(name);
+                    break;
+            }
+        }
         public override void Load()
         {
             Instance = this;

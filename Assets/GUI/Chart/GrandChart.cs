@@ -127,7 +127,7 @@ namespace ReConquest.Assets.GUI.Chart
                 }
                 else
                 {
-                     SubworldSystem.Enter<WiringTest>();
+                    // SubworldSystem.Enter<WiringTest>();
                 }
                 infoImg.Remove();
                 GSB = false;

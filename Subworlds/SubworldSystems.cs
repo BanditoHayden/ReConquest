@@ -16,8 +16,8 @@ namespace ReConquest.Subworlds
         public override void PreUpdateWorld()
         {
 
-            bool active = SubworldSystem.IsActive<DesertTemple>()
-                       || SubworldSystem.IsActive<WiringTest>();
+            bool active = SubworldSystem.IsActive<DesertTemple>();
+                       
 
             if (Main.GameUpdateCount % 60 == 0)
                 Mod.Logger.Info($"[SubworldSystems] PreUpdateWorld netMode={Main.netMode} active={active}");

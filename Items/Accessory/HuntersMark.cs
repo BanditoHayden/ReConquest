@@ -1,11 +1,11 @@
-﻿using ReConquest.Assets.GUI.SkillTree;
-using ReConquest.Assets.Particles;
+﻿using ReConquest.Assets.Particles;
 using System;
 using System.Collections.Generic;
 using System.Text;
 using Terraria;
 using Terraria.ID;
 using Terraria.ModLoader;
+using static ReConquest.Assets.Particles.MarkPopBehavior;
 
 namespace ReConquest.Items.Accessory
 {
@@ -48,8 +48,10 @@ namespace ReConquest.Items.Accessory
         }
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
-            var markData = target.GetGlobalNPC<TreeNPC>();
+            var markData = target.GetGlobalNPC<MarkNPC>();
             bool wasMarked = markData.huntersMarkTime > 0;
+            if (wasMarked)
+                MarkPopSystem.Pop(target);
             if (HuntersMarkEquipped && wasMarked && target.life <= 0 && CanUseMark(proj))
             {
                 bountyStacks = Math.Min(bountyStacks + 1, BountyMaxStacks);
@@ -83,11 +85,20 @@ namespace ReConquest.Items.Accessory
         }
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (HuntersMarkEquipped && CanUseMark(proj) && target.GetGlobalNPC<TreeNPC>().huntersMarkTime > 0)
+            if (HuntersMarkEquipped && CanUseMark(proj) && target.GetGlobalNPC<MarkNPC>().huntersMarkTime > 0)
             {
                 modifiers.FinalDamage *= 1f + HuntersMarkBonus;
             }
         }
-    }
 
+    }
+    public class MarkNPC : GlobalNPC 
+    {
+        public int huntersMarkTime = 0;
+        public override bool InstancePerEntity => true;
+        public override void PostAI(NPC npc)
+        {
+            if (huntersMarkTime > 0) huntersMarkTime--;
+        }
+    }
 }

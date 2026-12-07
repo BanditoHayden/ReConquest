@@ -30,6 +30,11 @@ namespace ReConquest.Items.Accessory
         private const float SuperCritBonus = 0.5f;
 
         public bool SuperCritEquipped;
+        public override void ResetEffects()
+        {
+            SuperCritEquipped = false;
+
+        }
         public override void OnHitNPCWithProj(Projectile proj, NPC target, NPC.HitInfo hit, int damageDone)
         {
             if (!superCritThisHit) return;
@@ -61,23 +66,18 @@ namespace ReConquest.Items.Accessory
         }
         public override void ModifyHitNPCWithProj(Projectile proj, NPC target, ref NPC.HitModifiers modifiers)
         {
-            if (SuperCritEquipped)
-            {
-                modifiers.CritDamage += SuperCritBonus;
-                superCritThisHit = true;
-                if (proj.DamageType.CountsAsClass(DamageClass.Ranged))
-                {
-                    int overflow = proj.CritChance - 100;
-                    if (overflow > 0)
-                    {
-                        modifiers.SetCrit();
+            if (!SuperCritEquipped || !proj.DamageType.CountsAsClass(DamageClass.Ranged))
+                return;
 
-                        if (!superCritThisHit && Main.rand.Next(100) < overflow)
-                        {
-                            modifiers.CritDamage += SuperCritBonus;
-                            superCritThisHit = true;
-                        }
-                    }
+            int overflow = proj.CritChance - 100;
+            if (overflow > 0)
+            {
+                modifiers.SetCrit();
+
+                if (Main.rand.Next(100) < overflow)
+                {
+                    modifiers.CritDamage += SuperCritBonus;
+                    superCritThisHit = true;
                 }
             }
         }

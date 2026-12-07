@@ -84,11 +84,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
         private TelegraphLine seedTelegraph;
       
         private Vector2 seedDir;
-        public override void OnSpawn(IEntitySource source)
-        {
-            stage2 = true;
-            AI_State = (float)ActionState.Attack5;
-        }
+        
         public override void AI()
         {
             Main.windSpeedCurrent = 0.8f;
@@ -373,18 +369,21 @@ namespace ReConquest.NPCs.Bosses.Danduke
                 AI_State = (float)ActionState.Attack6;
             }
         }
+        private const int SixBrakeTicks = 15;      
+        private const int SixRetreatTicks = 45;        
         private const int SixRiseTicks = 40;         
         private const float SixRiseHeight = 280f;     
-        private const int SixDashTicks = 105;        
-        private const float SixDashSpeed = 14f;      
-        private const int SixDropInterval = 10;     
-        private const int SixWarnTicks = 40;       
-        private const int SixReturnTicks = 45;        
+        private const float SixStartOffset = 650f;  
+        private const int SixDashTicks = 105;
+        private const float SixDashSpeed = 18f;
+        private const int SixDropInterval = 10;
+        private const int SixWarnTicks = 40;
+        private const int SixReturnTicks = 45;
         private const int SixBombDamage = 60;
-        private const float SixBombSpeed = 6f;       
-        private Vector2 sixStart;
-        private float sixDir;
-        private float sixY;
+        private const float SixBombSpeed = 6f;
+        private Vector2 sixRetreatPos;   // where he flies to before rising (locked)
+        private float sixDir;            // dash direction, locked when the dash starts
+        private float sixY;              // height held during the dash
 
         private void Attack6()
         {
@@ -392,16 +391,35 @@ namespace ReConquest.NPCs.Bosses.Danduke
             int t = (int)AI_Timer;
             Player player = Main.player[NPC.target];
 
-            int dashStart = SixRiseTicks;
-            int dashEnd = dashStart + SixDashTicks;
+            int brakeEnd = SixBrakeTicks;
+            int retreatEnd = brakeEnd + SixRetreatTicks;
+            int riseEnd = retreatEnd + SixRiseTicks;     // dash starts after this
+            int dashEnd = riseEnd + SixDashTicks;
             int endTime = dashEnd + SixReturnTicks;
 
-            if (t == 1)
-                sixStart = NPC.Center;
-
-            if (t <= dashStart)
+            if (t <= brakeEnd)
             {
-                Vector2 target = sixStart + new Vector2(0f, -SixRiseHeight);
+                // 1) stop
+                NPC.velocity *= 0.8f;
+            }
+            else if (t <= retreatEnd)
+            {
+                // 2) fly away from the player, to the side the player is FACING
+                if (t == brakeEnd + 1)
+                {
+                    float facing = player.direction >= 0 ? 1f : -1f;
+                    sixRetreatPos = new Vector2(player.Center.X + facing * SixStartOffset, player.Center.Y);
+                }
+
+                Vector2 move = (sixRetreatPos - NPC.Center) * 0.12f;
+                if (move.Length() > 24f)
+                    move = move.SafeNormalize(Vector2.Zero) * 24f;
+                NPC.velocity = move;
+            }
+            else if (t <= riseEnd)
+            {
+                // 3) go up from the start spot
+                Vector2 target = sixRetreatPos + new Vector2(0f, -SixRiseHeight);
                 Vector2 move = (target - NPC.Center) * 0.12f;
                 if (move.Length() > 20f)
                     move = move.SafeNormalize(Vector2.Zero) * 20f;
@@ -409,10 +427,12 @@ namespace ReConquest.NPCs.Bosses.Danduke
             }
             else if (t <= dashEnd)
             {
-                int dd = t - dashStart - 1;   
+                // 4) dash back across the player's side, dropping bombs
+                int dd = t - riseEnd - 1;
                 if (dd == 0)
                 {
-                    sixDir = player.Center.X >= NPC.Center.X ? 1f : -1f;
+                    // he's on the side the player faces, so dash toward the player and past them
+                    sixDir = NPC.Center.X <= player.Center.X ? 1f : -1f;
                     sixY = NPC.Center.Y;
                 }
 
@@ -435,6 +455,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
             }
             else
             {
+                // 5) return to above the player
                 Vector2 target = player.Center + new Vector2(0f, -150f);
                 Vector2 move = (target - NPC.Center) * 0.1f;
                 if (move.Length() > 24f)
@@ -447,7 +468,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
             if (t >= endTime)
             {
-                NPC.velocity = Vector2.Zero;   
+                NPC.velocity = Vector2.Zero;
                 AI_Timer = 0;
                 AI_State = (float)ActionState.Attack7;
             }

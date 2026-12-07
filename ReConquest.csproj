@@ -8,9 +8,18 @@
 	  <TargetFramework>net10.0</TargetFramework>
 	</PropertyGroup>
 	<ItemGroup>
-	  <Reference Include="ParticleLibrary">
-	    <HintPath>..\..\..\..\..\..\Downloads\ParticleLibrary.dll</HintPath>
-	  </Reference>
+		<Reference Include="ParticleLibrary">
+		  <HintPath>lib\ParticleLibrary.dll</HintPath>
+		</Reference>
+		<Reference Include="StructureHelper">
+		  <HintPath>lib\StructureHelper.dll</HintPath>
+		</Reference>
+		<Reference Include="SubworldLibrary">
+		  <HintPath>lib\SubworldLibrary.dll</HintPath>
+		</Reference>
+	</ItemGroup>
+	<ItemGroup>
+	  <Folder Include="NewFolder\" />
 	</ItemGroup>
 
 	<!-- References -->

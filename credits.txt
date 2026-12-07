@@ -15,7 +15,7 @@
 
 
 Open Source Mods
-
-SnowyStarfall - https://github.com/SnowyStarfall/ParticleLibrary/tree/main
-Stormytuna - Bangarang 
-PaperLuigi - The Stars Above
+Mod Of Redemption (halmska) - Various fixes for subworlds - https://github.com/Hallam9K/RedemptionAlpha/tree/0adf7092d883be641e0ea2482f5f4aa2b2a51d60
+Particle Library (SnowyStarfall) - Particles - https://github.com/SnowyStarfall/ParticleLibrary/tree/main
+Bangarang (Stormytuna) - Boomerang Projectiles 
+The Stars Above (Paper Luigi) - Vertex Strips

@@ -2,7 +2,7 @@
 using Microsoft.Xna.Framework.Graphics;
 using ParticleLibrary.Core;
 using ParticleLibrary.Core.V3.Particles;
-using ReConquest.Assets.GUI.SkillTree;
+using ReConquest.Items.Accessory;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -50,7 +50,7 @@ namespace ReConquest.Assets.Particles
         public override void Update()
         {
             NPC npc = Main.npc[npcIndex];
-            if (!npc.active || npc.GetGlobalNPC<TreeNPC>().huntersMarkTime <= 0)
+            if (!npc.active || npc.GetGlobalNPC<MarkNPC>().huntersMarkTime <= 0)
             {
                 Kill();
                 return;

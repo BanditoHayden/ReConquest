@@ -1,5 +1,4 @@
 ﻿using Microsoft.Xna.Framework;
-using ReConquest.Assets.GUI.SkillTree;
 using System;
 using Terraria;
 using Terraria.Audio;
@@ -110,19 +109,17 @@ namespace ReConquest.Projectiles.Ranged
 
 
 
-            int fireDelay = owner.GetModPlayer<TreePlayer>().soulFrenzyTime > 0 ? FireDelay / 2 : FireDelay;
 
-            if (FireTimer < fireDelay)
+            if (FireTimer < FireDelay)
                 FireTimer++;
 
-            if (target != null && FireTimer >= fireDelay && Projectile.owner == Main.myPlayer)
+            if (target != null && FireTimer >= FireDelay && Projectile.owner == Main.myPlayer)
             {
                 FireTimer = 0;
                 ShootArrow(target);
             }
             Lighting.AddLight(Projectile.Center, 0.2f, 0.5f, 0.7f);
-            if (owner.GetModPlayer<TreePlayer>().soulFrenzyTime > 0)
-                Lighting.AddLight(Projectile.Center, 0.8f, 0.2f, 0.2f);
+            
             if (Main.rand.NextBool(3))
             {
                 Dust d = Dust.NewDustDirect(Projectile.position, Projectile.width, Projectile.height,
@@ -189,7 +186,6 @@ namespace ReConquest.Projectiles.Ranged
             {
                 Projectile arrow = Main.projectile[index];
                 arrow.noDropItem = true;
-                arrow.GetGlobalProjectile<TreeProjectile>().fromSoul = true;
                 arrow.netUpdate = true;
             }
 

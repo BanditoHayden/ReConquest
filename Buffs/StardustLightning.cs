@@ -1,5 +1,4 @@
 ﻿using ReConquest.Assets.Common;
-using ReConquest.Assets.GUI.SkillTree;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -24,7 +23,6 @@ namespace ReConquest.Buffs
         }
         public override void Update(NPC npc, ref int buffIndex)
         {
-            npc.GetGlobalNPC<TreeNPC>().electrifiedTier = 3;
         }
     }
 }

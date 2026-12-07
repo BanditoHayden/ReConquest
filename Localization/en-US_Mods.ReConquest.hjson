@@ -162,8 +162,90 @@ Items: {
 	}
 
 	HuntersMark: {
-		Tooltip: ""
+		Tooltip:
+			'''
+			Ranged Weapons can mark enemies for 5 seconds, more often with slower weapons
+			Marked enemies take 30% more ranged damage, and the next hit consumes the mark
+			Marks can only be applied once every 2 seconds
+			Killing a marked enemy grants 4% ranged crit chance for 8 seconds, stacking up to 5 times
+			'''
 		DisplayName: Hunters Mark
+	}
+
+	SuperCritItem: {
+		Tooltip: ""
+		DisplayName: Super Crit Item
+	}
+
+	GrapplingMastersToolkit: {
+		Tooltip:
+			'''
+			    While grappling:
+			    Ranged weapons gain 17% critical strike chance and 12% critical damage
+			    Reduces damage taken by 10% and grants immunity to knockback
+			    
+			'''
+		DisplayName: Grappling Masters Toolkit
+	}
+
+	StellarRemnant: {
+		DisplayName: Stellar Remnant
+		Tooltip: ""
+	}
+
+	Nightfall: {
+		DisplayName: Nightfall
+		Tooltip: ""
+	}
+
+	GammaRay: {
+		DisplayName: Gamma Ray
+		Tooltip: ""
+	}
+
+	EchoingStarlash: {
+		DisplayName: Echoing Starlash
+		Tooltip: ""
+	}
+
+	Reflector: {
+		DisplayName: Reflector
+		Tooltip: ""
+	}
+
+	LivingShadowRelicItem: {
+		DisplayName: Living Shadow Relic Item
+		Tooltip: ""
+	}
+
+	LivingShadowTrophy: {
+		DisplayName: Living Shadow Trophy
+		Tooltip: ""
+	}
+
+	ShatteredMirror: {
+		DisplayName: Shattered Mirror
+		Tooltip: ""
+	}
+
+	DesertMirror: {
+		DisplayName: Desert Mirror
+		Tooltip: ""
+	}
+
+	UnnamedMagicWeapon: {
+		DisplayName: Unnamed Magic Weapon
+		Tooltip: ""
+	}
+
+	Brainstalks: {
+		DisplayName: Brainstalks
+		Tooltip: ""
+	}
+
+	Duality: {
+		DisplayName: Duality
+		Tooltip: ""
 	}
 }
 
@@ -230,6 +312,20 @@ Projectiles: {
 	ShockwaveProjectile.DisplayName: Shockwave Projectile
 	SoulStrike.DisplayName: Soul Strike
 	LodgedProjectile.DisplayName: Lodged Projectile
+	AnubisBouncyBeam.DisplayName: Anubis Bouncy Beam
+	AnubisBeam.DisplayName: Anubis Beam
+	AnubisChaser.DisplayName: Anubis Chaser
+	AnubisDisc.DisplayName: Anubis Disc
+	AnubisProj.DisplayName: Anubis Proj
+	AnubisTarget.DisplayName: Anubis Target
+	ReflectorRang.DisplayName: Reflector Rang
+	StellarRemnantProjectile.DisplayName: Stellar Remnant Projectile
+	NightfallExplosion.DisplayName: Nightfall Explosion
+	NightfallProjectile.DisplayName: Nightfall Projectile
+	GammaRayProjectile.DisplayName: Gamma Ray Projectile
+	EchoingStarlashWhip.DisplayName: Echoing Starlash Whip
+	Brain.DisplayName: Brain
+	SineWave.DisplayName: Sine Wave
 }
 
 NPCs: {
@@ -251,6 +347,14 @@ NPCs: {
 			Princess_LovesNPC: I like {NPCName}.
 		}
 	}
+
+	Anubis.DisplayName: Anubis
+	LivingShadow.DisplayName: Living Shadow
+	ShadowBolt.DisplayName: Shadow Bolt
+	ShadowBoltII.DisplayName: Shadow Bolt I I
+	ShadowBoltIII.DisplayName: Shadow Bolt I I I
+	ShadowBoltIV.DisplayName: Shadow Bolt I V
+	ShadowBoltV.DisplayName: Shadow Bolt V
 }
 
 Buffs: {
@@ -287,6 +391,11 @@ Buffs: {
 	SoulStrikeBuff: {
 		DisplayName: Soul Strike Buff
 		Description: Mods.ReConquest.Buffs.SoulStrikeBuff.Description
+	}
+
+	VortexFlames: {
+		DisplayName: Vortex Flames
+		Description: Mods.ReConquest.Buffs.VortexFlames.Description
 	}
 }
 

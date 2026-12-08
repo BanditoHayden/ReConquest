@@ -10,6 +10,7 @@ using Terraria.Graphics;
 using Terraria.Graphics.CameraModifiers;
 using Terraria.ID;
 using Terraria.ModLoader;
+using Terraria.ModLoader.IO;
 using Terraria.UI;
 using static ReConquest.Assets.Common.CinematicSystem;
 
@@ -56,7 +57,7 @@ namespace ReConquest.Assets.Common
         private int spawnTimer = 0;         
         private int spawnLocation = 0;       
         private bool wavesCompleted = false;
-
+        public static event Action<bool> ArenaEnded;
         public bool Active => isActive;
         public Rectangle Area => arenaArea;
 
@@ -70,6 +71,7 @@ namespace ReConquest.Assets.Common
             writer.Write(arenaArea.Height);
             writer.Write(cameraFocus.X);
             writer.Write(cameraFocus.Y);
+            writer.Write(wavesCompleted);
         }
 
         private void ReadState(BinaryReader reader, bool playIntro)
@@ -79,8 +81,11 @@ namespace ReConquest.Assets.Common
             int width = reader.ReadInt32();
             int height = reader.ReadInt32();
             cameraFocus = new Vector2(reader.ReadSingle(), reader.ReadSingle());
+            bool completed = reader.ReadBoolean();
 
             bool starting = active && !isActive;
+            bool ending = !active && isActive;
+
             isActive = active;
             SetArea(center, width, height);
             if (starting)
@@ -88,6 +93,8 @@ namespace ReConquest.Assets.Common
                 timer = 0;
                 if (playIntro) StartClientEffects();
             }
+            if (ending)
+                ArenaEnded?.Invoke(completed);
         }
 
         public override void NetSend(BinaryWriter writer) => WriteState(writer);
@@ -335,6 +342,7 @@ namespace ReConquest.Assets.Common
 
         public void closeArena()
         {
+            bool wasActive = isActive;
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 foreach (int i in NPCs)
@@ -352,6 +360,9 @@ namespace ReConquest.Assets.Common
             spawnTimer = 0;
             isActive = false;
             BroadcastState();
+
+            if (wasActive)
+                ArenaEnded?.Invoke(wavesCompleted);
         }
 
         public override void OnWorldUnload()
@@ -384,6 +395,7 @@ namespace ReConquest.Assets.Common
     {
         public bool isArenaEnemy;
         public override bool InstancePerEntity => true;
+        private bool Cloud;
 
         public override void OnSpawn(NPC npc, IEntitySource source)
         {
@@ -393,9 +405,30 @@ namespace ReConquest.Assets.Common
                 npc.dontCountMe = true;
             }
         }
+        public override void SendExtraAI(NPC npc, BitWriter bitWriter, BinaryWriter binaryWriter)
+        {
+            bitWriter.WriteBit(isArenaEnemy);
+        }
 
+        public override void ReceiveExtraAI(NPC npc, BitReader bitReader, BinaryReader binaryReader)
+        {
+            isArenaEnemy = bitReader.ReadBit();
+        }
         public override bool PreKill(NPC npc) => !isArenaEnemy;
+        public override void PostAI(NPC npc)
+        {
+            if (!isArenaEnemy || Cloud || Main.dedServ)
+                return;
+            Cloud = true;
+            SoundEngine.PlaySound(SoundID.Item14 with { Volume = 0.8f, Pitch = -0.4f, MaxInstances = 4 }, npc.Center);
 
+            for (int i = 0; i < 20; i++)
+            {
+                Dust d = Dust.NewDustDirect(npc.position, npc.width, npc.height, DustID.Smoke, 0f, 0f, 100, default, 1.5f);
+                d.velocity = Main.rand.NextVector2Circular(3f, 3f);
+                d.noGravity = true;
+            }
+        }
         public override bool CheckActive(NPC npc)
         {
             if (isArenaEnemy)

@@ -92,8 +92,19 @@ namespace ReConquest.Subworlds
     {
         public static bool GateOpen;
         public static bool ArenaTriggered;
+        public static bool FirstArenaDone;
     }
+    public class TempleProgress : ModSystem
+    {
+        public override void Load() => ArenaSystem.ArenaEnded += OnArenaEnded;
+        public override void Unload() => ArenaSystem.ArenaEnded -= OnArenaEnded;
 
+        private static void OnArenaEnded(bool completed)
+        {
+            if (completed && SubworldSystem.IsActive<DesertTemple>())
+                TempleFlags.FirstArenaDone = true;
+        }
+    }
     public class TileBarrier
     {
         public readonly string Name;
@@ -120,8 +131,8 @@ namespace ReConquest.Subworlds
     {
         private static readonly List<TileBarrier> Barriers = new List<TileBarrier>
         {
-            new TileBarrier("EntranceGate",  new Rectangle(418, 409, 2, 6), TileID.GrayBrick, () => false, startRaised: false),
-            new TileBarrier("EntranceGate2", new Rectangle(446, 438, 2, 6), TileID.GrayBrick, () => false, startRaised: false)
+            new TileBarrier("EntranceGate",  new Rectangle(418, 409, 8, 1), TileID.GrayBrick, () => TempleFlags.FirstArenaDone, startRaised: false),
+            new TileBarrier("EntranceGate2", new Rectangle(447, 436, 1, 6), TileID.GrayBrick, () => TempleFlags.FirstArenaDone, startRaised: false)
         };
 
         private static readonly HashSet<long> Protected = new HashSet<long>();
@@ -158,8 +169,8 @@ namespace ReConquest.Subworlds
         {
             initialized = false;
             Protected.Clear();
-            TempleFlags.GateOpen = false;
             TempleFlags.ArenaTriggered = false;
+            TempleFlags.FirstArenaDone = false;
             foreach (TileBarrier b in Barriers)
             {
                 b.Raised = false;

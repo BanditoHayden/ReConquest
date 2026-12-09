@@ -247,6 +247,11 @@ Items: {
 		DisplayName: Duality
 		Tooltip: ""
 	}
+
+	OccularRepeater: {
+		DisplayName: Occular Repeater
+		Tooltip: "Converts arrows into eyeballs which bounce off enemies and tiles"
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -326,6 +331,7 @@ Projectiles: {
 	EchoingStarlashWhip.DisplayName: Echoing Starlash Whip
 	Brain.DisplayName: Brain
 	SineWave.DisplayName: Sine Wave
+	EyeProj.DisplayName: Eye Proj
 }
 
 NPCs: {

@@ -1,18 +1,9 @@
 ﻿using Microsoft.Xna.Framework;
 using ReConquest.Projectiles.Magic;
-using ReConquest.Projectiles.Ranged;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using Terraria.ModLoader;
 using Terraria;
 using Terraria.ID;
-using Microsoft.Xna.Framework;
 using Terraria.DataStructures;
 
 namespace ReConquest.Items.Weapons.Magic

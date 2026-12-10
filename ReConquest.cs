@@ -1,5 +1,7 @@
+using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
 using ReConquest.Assets.Common;
+using ReConquest.Assets.Particles;
 using ReConquest.Subworlds;
 using ReLogic.Content;
 using System;

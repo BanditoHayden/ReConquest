@@ -250,7 +250,31 @@ Items: {
 
 	OccularRepeater: {
 		DisplayName: Occular Repeater
-		Tooltip: "Converts arrows into eyeballs which bounce off enemies and tiles"
+		Tooltip: Converts arrows into eyeballs which bounce off enemies and tiles
+	}
+
+	SnailShell: {
+		DisplayName: Snail Shell
+		Tooltip: ""
+	}
+
+	SoulPiece: {
+		DisplayName: Soul Piece
+		Tooltip: ""
+	}
+
+	ShadowflameCandle: {
+		Tooltip:
+			'''
+			Increases Magic Critical Hit Chance by 8%
+			Increases Magic Damage by 12%
+			'''
+		DisplayName: Shadowflame Candle
+	}
+
+	UnnamedAccessory: {
+		Tooltip: ""
+		DisplayName: Unnamed Accessory
 	}
 }
 
@@ -361,6 +385,10 @@ NPCs: {
 	ShadowBoltIII.DisplayName: Shadow Bolt I I I
 	ShadowBoltIV.DisplayName: Shadow Bolt I V
 	ShadowBoltV.DisplayName: Shadow Bolt V
+	CRTZombie.DisplayName: C R T Zombie
+	FloralThreat.DisplayName: Floral Threat
+	Ghostling.DisplayName: Ghostling
+	GiantMusnail.DisplayName: Giant Musnail
 }
 
 Buffs: {

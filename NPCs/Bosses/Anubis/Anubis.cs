@@ -194,7 +194,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
                 int damage = NPC.damage;
                 if (AI_Timer == 31)
                 {
-                    SoundEngine.PlaySound(Begone, NPC.position);
                 }
                 if (AI_Timer >= 31 && AI_Timer % 9 == 0)
                 {
@@ -239,11 +238,9 @@ namespace ReConquest.NPCs.Bosses.Anubis
             Vector2 velocity = new Vector2((float)((Math.Cos(rotation) * Speed) * -1), (float)((Math.Sin(rotation) * Speed) * -1));
             if(AI_Timer == 51)
             {
-                SoundEngine.PlaySound(Arise, NPC.position);
             }
             if (AI_Timer >= 61)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int d = 0; d < 30; d++)
                 {
                     Dust.NewDust(NPC.Center, 0, 0, DustID.BubbleBurst_Purple, 0f + Main.rand.Next(-20, 20), 0f + Main.rand.Next(-20, 20), 150, default(Color), 1.5f);
@@ -318,7 +315,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             
             if (AI_Timer == 1)
             {
-                SoundEngine.PlaySound(Arise, NPC.position);
                 attack4Offset = NPC.direction * 100;
             }
             if (AI_Timer >= 1 && AI_Timer % 5 == 0)
@@ -344,7 +340,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
 
             if (AI_Timer == 1)
             {
-                SoundEngine.PlaySound(Arise, NPC.position);
                 attack4Offset = NPC.direction * 1200;
             }
             if (AI_Timer >= 1 && AI_Timer % 5 == 0)
@@ -381,11 +376,9 @@ namespace ReConquest.NPCs.Bosses.Anubis
             const int AmountOfProjectiles = 5;
             if (AI_Timer == 51)
             {
-                SoundEngine.PlaySound(Fire, NPC.position);
             }
             if (AI_Timer == 61)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int i = 0; i < AmountOfProjectiles; ++i)
                 {
                     Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), NPC.Center, direction.RotatedByRandom(MathHelper.Pi / 4) * Main.rand.NextFloat(0.5f, 1f), ModContent.ProjectileType<AnubisBeam>(), NPC.damage / 5, 1, Main.myPlayer, 0, 0);
@@ -480,7 +473,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             Vector2 position1 = NPC.Center;
             if (AI_Timer == 51)
             {
-                SoundEngine.PlaySound(Guard, NPC.position);
             }
             if (AI_Timer == 61)
             {
@@ -517,7 +509,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             var entitySource = NPC.GetSource_FromAI();
             if (AI_Timer == 61)
             {
-                SoundEngine.PlaySound(Pierce, NPC.position);
                 for (int ir = 0; ir < 9; ir++)
                 {
                     Vector2 positionNew = Vector2.Lerp(new Vector2(NPC.Center.X + 1600, NPC.Center.Y - 800), new Vector2(NPC.Center.X + 800, NPC.Center.Y + 800), (float)ir / 9);
@@ -549,7 +540,7 @@ namespace ReConquest.NPCs.Bosses.Anubis
             int offsetX = Main.rand.Next(-200, 200) * 6;
             if (AI_Timer == 51)
             {
-                SoundEngine.PlaySound(Arise, NPC.position);
+
             }
             if (AI_Timer >= 61)
             {
@@ -584,11 +575,11 @@ namespace ReConquest.NPCs.Bosses.Anubis
             const int AmountOfProjectiles = 6;
             if (AI_Timer == 51)
             {
-                SoundEngine.PlaySound(Fire, NPC.position);
+
             }
             if (AI_Timer == 61)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
+
                 for (int i = 0; i < AmountOfProjectiles; ++i)
                 {
                     Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), NPC.Center, direction.RotatedByRandom(MathHelper.Pi / 4) * Main.rand.NextFloat(0.5f, 1f), ModContent.ProjectileType<AnubisBeam>(), NPC.damage / 3, 1, Main.myPlayer, 0, 0);
@@ -596,7 +587,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             }
             if (AI_Timer == 121)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int i = 0; i < AmountOfProjectiles; ++i)
                 {
                     Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), NPC.Center, direction.RotatedByRandom(MathHelper.Pi / 4) * Main.rand.NextFloat(0.5f, 1f), ModContent.ProjectileType<AnubisBeam>(), NPC.damage / 3, 1, Main.myPlayer, 0, 0);
@@ -604,7 +594,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             }
             if (AI_Timer == 181)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int i = 0; i < AmountOfProjectiles; ++i)
                 {
                     Projectile.NewProjectileDirect(NPC.GetSource_FromAI(), NPC.Center, direction.RotatedByRandom(MathHelper.Pi / 4) * Main.rand.NextFloat(0.5f, 1f), ModContent.ProjectileType<AnubisBeam>(), NPC.damage / 3, 1, Main.myPlayer, 0, 0);
@@ -628,11 +617,9 @@ namespace ReConquest.NPCs.Bosses.Anubis
             Vector2 velocity = new Vector2((float)((Math.Cos(rotation) * Speed) * -1), (float)((Math.Sin(rotation) * Speed) * -1));
             if (AI_Timer == 51)
             {
-                SoundEngine.PlaySound(Arise, NPC.position);
             }
             if (AI_Timer == 61)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int d = 0; d < 30; d++)
                 {
                     Dust.NewDust(NPC.Center, 0, 0, DustID.BubbleBurst_Purple, 0f + Main.rand.Next(-20, 20), 0f + Main.rand.Next(-20, 20), 150, default(Color), 1.5f);
@@ -650,7 +637,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             }
             if (AI_Timer == 121)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int d = 0; d < 30; d++)
                 {
                     Dust.NewDust(NPC.Center, 0, 0, DustID.BubbleBurst_Purple, 0f + Main.rand.Next(-20, 20), 0f + Main.rand.Next(-20, 20), 150, default(Color), 1.5f);
@@ -668,7 +654,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             }
             if (AI_Timer == 181)
             {
-                SoundEngine.PlaySound(SoundID.Item124, NPC.Center);
                 for (int d = 0; d < 30; d++)
                 {
                     Dust.NewDust(NPC.Center, 0, 0, DustID.BubbleBurst_Purple, 0f + Main.rand.Next(-20, 20), 0f + Main.rand.Next(-20, 20), 150, default(Color), 1.5f);
@@ -692,7 +677,6 @@ namespace ReConquest.NPCs.Bosses.Anubis
             var entitySource = NPC.GetSource_FromAI();
             if (AI_Timer == 241)
             {
-                SoundEngine.PlaySound(Pierce, NPC.position);
                 for (int ir = 0; ir < 9; ir++)
                 {
                     Vector2 positionNew = Vector2.Lerp(new Vector2(NPC.Center.X + 1600, NPC.Center.Y - 800), new Vector2(NPC.Center.X + 800, NPC.Center.Y + 800), (float)ir / 9);

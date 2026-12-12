@@ -389,6 +389,8 @@ NPCs: {
 	FloralThreat.DisplayName: Floral Threat
 	Ghostling.DisplayName: Ghostling
 	GiantMusnail.DisplayName: Giant Musnail
+	Deathstalker.DisplayName: Deathstalker
+	Deathwall.DisplayName: Deathwall
 }
 
 Buffs: {

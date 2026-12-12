@@ -78,6 +78,10 @@ namespace ReConquest.Assets.Common
                 BeamActive = 0;
             }
         }
+        public override void OnEnterWorld()
+        {
+            Main.NewText("test");
+        }
     }
    
 }

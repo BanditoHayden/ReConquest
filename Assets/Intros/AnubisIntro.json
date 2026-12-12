@@ -1,0 +1,60 @@
+{
+  "IntroName": "AnubisIntro",
+  "Id": "ReConquest:AnubisPack/AnubisIntro",
+  "NPCInternalName": "reconquest/anubis",
+  "LetterCreationSoundKey": "Vanilla:SoundID.NPCHit4",
+  "DisplayText": {
+    "en-US": [
+      "Anubis",
+      "Lord of the Sacred Land"
+    ]
+  },
+  "FontName": "ReConquest:Cinzel",
+  "FontScale": 1.2,
+  "Subtext": {
+    "BaseOutline": 1,
+    "Color": {
+      "R": 1,
+      "G": 0.95,
+      "B": 0.85,
+      "A": 1
+    },
+    "OutlineColor": {
+      "R": 0.25,
+      "G": 0.16,
+      "B": 0.05,
+      "A": 0.8
+    }
+  },
+  "Maintext": {
+    "BaseOutline": 2,
+    "BaseGap": 14,
+    "LetterCompletionRatio": {
+      "Mode": "Formula",
+      "ConstantValue": 0,
+      "Formula": "clamp((t - 0.1) / 0.3, 0, 1)"
+    },
+    "Color": {
+      "R": 1,
+      "G": 1,
+      "B": 1,
+      "A": 1
+    },
+    "OutlineColor": {
+      "R": 0.22,
+      "G": 0.13,
+      "B": 0.03,
+      "A": 0.85
+    }
+  },
+  "DurationSeconds": 5.5,
+  "Shader": {
+    "Name": "ReConquest:Golden",
+    "Texture2": "ReConquest:GoldenBar"
+  },
+  "LetterCompletionRatio": {
+    "Mode": "Formula",
+    "ConstantValue": 0,
+    "Formula": "clamp((t - 0.1) / 0.6, 0, 1)"
+  }
+}

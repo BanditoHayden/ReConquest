@@ -41,6 +41,10 @@ namespace ReConquest
                     if (Main.netMode == NetmodeID.MultiplayerClient)
                         ModContent.GetInstance<ArenaSystem>().ReceiveState(reader);
                     break;
+                case ArenaPackets.Remaining: 
+                    if (Main.netMode == NetmodeID.MultiplayerClient)
+                        ModContent.GetInstance<ArenaSystem>().ReceiveRemaining(reader);
+                    break;
             }
         }
         public override void Load()

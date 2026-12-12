@@ -2,7 +2,7 @@
   "IntroName": "AnubisIntro",
   "Id": "ReConquest:AnubisPack/AnubisIntro",
   "NPCInternalName": "reconquest/anubis",
-  "LetterCreationSoundKey": "Vanilla:SoundID.NPCHit4",
+  "LetterCreationSoundKey": "ReConquest/Assets/Sounds/LetterChime",
   "DisplayText": {
     "en-US": [
       "Anubis",
@@ -29,17 +29,6 @@
   "Maintext": {
     "BaseOutline": 2,
     "BaseGap": 14,
-    "LetterCompletionRatio": {
-      "Mode": "Formula",
-      "ConstantValue": 0,
-      "Formula": "clamp((t - 0.1) / 0.3, 0, 1)"
-    },
-    "Color": {
-      "R": 1,
-      "G": 1,
-      "B": 1,
-      "A": 1
-    },
     "OutlineColor": {
       "R": 0.22,
       "G": 0.13,
@@ -53,6 +42,7 @@
     "Texture2": "ReConquest:GoldenBar"
   },
   "LetterCompletionRatio": {
+    "ShowMaintextInstantly": false,
     "Mode": "Formula",
     "ConstantValue": 0,
     "Formula": "clamp((t - 0.1) / 0.6, 0, 1)"

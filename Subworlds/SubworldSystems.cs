@@ -44,7 +44,7 @@ namespace ReConquest.Subworlds
   
     public class TempleMessageTrigger : TileTriggerPlayer
     {
-        protected override Point TriggerTile => new Point(420, 413);
+        protected override Point TriggerTile => new Point(421, 436);
         protected override int TriggerWidth => 5;
         protected override int TriggerHeight => 2;
         protected override void OnStepOn()
@@ -58,9 +58,9 @@ namespace ReConquest.Subworlds
         StartArena();
         }
 
-        private static readonly Point ArenaCenterTile = new Point(432, 426);
+        private static readonly Point ArenaCenterTile = new Point(421, 436);
         private const int ArenaWidthTiles = 40;
-        private const int ArenaHeightTiles = 30;
+        private const int ArenaHeightTiles = 2;
 
         private static void StartArena()
         {
@@ -71,9 +71,9 @@ namespace ReConquest.Subworlds
             TempleFlags.ArenaTriggered = true;
 
             var info = new ArenaSpawnInfo(new List<int[]>(), 0);
-            info.Enemies.Add(new int[] { NPCID.Zombie, NPCID.Zombie, NPCID.Zombie, NPCID.Zombie });
-            info.Enemies.Add(new int[] { NPCID.Skeleton, NPCID.Skeleton, NPCID.Skeleton, NPCID.Skeleton });
-            info.Enemies.Add(new int[] { NPCID.GiantWalkingAntlion, NPCID.GiantWalkingAntlion, NPCID.GlowingSnail, NPCID.Squirrel });
+            info.Enemies.Add(new int[] { NPCID.DemonEye, NPCID.DemonEye, NPCID.DemonEye, NPCID.DemonEye });
+            info.Enemies.Add(new int[] { NPCID.DemonEye, NPCID.DemonEye, NPCID.DemonEye, NPCID.DemonEye });
+            info.Enemies.Add(new int[] { NPCID.DemonEye, NPCID.DemonEye, NPCID.DemonEye, NPCID.DemonEye });
 
             Vector2 center = ArenaCenterTile.ToWorldCoordinates();
 
@@ -250,7 +250,38 @@ namespace ReConquest.Subworlds
                 NetMessage.SendTileSquare(-1, b.Area.X, b.Area.Y, b.Area.Width, b.Area.Height);
         }
     }
+    public class SubworldPlayer : ModPlayer
+    {
+        
+    }
+    public class SubworldTile : GlobalTile
+    {
+        public override bool CanKillTile(int i, int j, int type, ref bool blockDamaged)
+        {
+            if (SubworldSystem.AnyActive<ReConquest>())
+            {
+                return false;
+            }
+            else return base.CanKillTile(i, j, type, ref blockDamaged);
 
+        }
+        public override bool CanExplode(int i, int j, int type)
+        {
+            if (SubworldSystem.AnyActive<ReConquest>())
+            {
+                return false;
+            }
+            else return base.CanExplode(i, j, type);
+        }
+        public override bool CanPlace(int i, int j, int type)
+        {
+            if (SubworldSystem.AnyActive<ReConquest>())
+            {
+                return false;
+            }
+            else return base.CanPlace(i, j, type);
+        }
+    }
     public class SubworldNPC : GlobalNPC
     {
         public override void EditSpawnPool(IDictionary<int, float> pool, NPCSpawnInfo spawnInfo)

@@ -2,7 +2,6 @@ using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using Terraria;
 using Terraria.Audio;
 using Terraria.DataStructures;
@@ -24,39 +23,35 @@ namespace ReConquest.Assets.Common
     // ModContent.GetInstance<ArenaSystem>().RequestActivate(player.Bottom, info,
     //     new Vector2[] { player.Center + Vector2.UnitX * 150, player.Center - Vector2.UnitX * 150 }, 50 * 16, 50 * 16);
 
-   
+
     public static class ArenaPackets
     {
         public const byte Activate = 1;
-        public const byte State = 2;   
+        public const byte State = 2;
+        public const byte Remaining = 4;
     }
 
     public class ArenaSystem : ModSystem
     {
-        private const float LightMax = 1000;    
-        private const bool BeamsPassThroughWalls = true; 
-        private const float SwingInit = MathHelper.PiOver4 / 3;
-        private const float SwingRange = MathHelper.Pi / 2;
-        private const float SwingTime = 120;
-
-        private const int WaveDelay = 360;  
-        private const int SpawnDelay = 20;   
-        private const int MaxDuration = 6000; 
+        private const int WaveDelay = 360;
+        private const int SpawnDelay = 20;
+        private const int MaxDuration = 6000;
         private bool isActive = false;
-        private Vector2 arenaCenter; 
+        private Vector2 arenaCenter;
         private Vector2 cameraFocus;
-        private Rectangle arenaArea; 
-        private int timer = 0;    
+        private Rectangle arenaArea;
+        private int timer = 0;
 
-        private int maxEnemies = 3;       
+        private int maxEnemies = 3;
         private ArenaSpawnInfo spawnInfo;
-        private Vector2[] spawnPoints;    
-        private readonly List<int> NPCs = new List<int>(); 
+        private Vector2[] spawnPoints;
+        private readonly List<int> NPCs = new List<int>();
         private int currentWave = 0;
         private int SpawnQueueIndex = 0;
-        private int spawnTimer = 0;         
-        private int spawnLocation = 0;       
+        private int spawnTimer = 0;
+        private int spawnLocation = 0;
         private bool wavesCompleted = false;
+        private int lastRemaining = -1;
         public static event Action<bool> ArenaEnded;
         public bool Active => isActive;
         public Rectangle Area => arenaArea;
@@ -135,12 +130,12 @@ namespace ReConquest.Assets.Common
                 spawners[s] = new Vector2(reader.ReadSingle(), reader.ReadSingle());
 
             if (isActive)
-                return; 
+                return;
 
             ActivateArena(center, new ArenaSpawnInfo(waves, 0), spawners, width, height, null, maxEnemies, focus);
         }
 
-       
+
         public void RequestActivate(Vector2 center, ArenaSpawnInfo info, Vector2[] spawners = null, int width = 0, int height = 0, int maxEnemies = 3, Vector2? cameraFocus = null)
         {
             if (Main.netMode != NetmodeID.MultiplayerClient)
@@ -196,38 +191,11 @@ namespace ReConquest.Assets.Common
                 Volume = 0.5f,
                 PitchVariance = 0.1f
             }, arenaCenter);
-
-            var cinematic = ModContent.GetInstance<CinematicSystem>();
-            Player player = Main.LocalPlayer;
-            cinematic?.PanCamera(player.Center, cameraFocus, 300, 120, 300, EasingStyle.easeInOut, false);
+            Rectangle rect = Main.LocalPlayer.getRect();
+            rect.Y -= 60;
+            CombatText.NewText(rect, Color.Red, "The arena begins!", dramatic: true);
         }
 
-        private void UpdateLights()
-        {
-            Vector2 LeftLight = arenaCenter + new Vector2(-10, -20) * 16;
-            Vector2 RightLight = arenaCenter + new Vector2(10, -20) * 16;
-
-            float rotation = (float)((SwingRange - SwingInit) * Math.Sin(MathHelper.Pi * timer / SwingTime));
-            Vector2 direction = Vector2.UnitX.RotatedBy(rotation + MathHelper.PiOver2);
-            Vector2 direction2 = Vector2.UnitX.RotatedBy(-rotation + MathHelper.PiOver2);
-
-            DelegateMethods.v3_1 = Color.Purple.ToVector3() * 2;
-            float leftLength = BeamsPassThroughWalls ? LightMax : PerformBeamHitscan(LeftLight, direction);
-            float rightLength = BeamsPassThroughWalls ? LightMax : PerformBeamHitscan(RightLight, direction2);
-
-            Utils.PlotTileLine(LeftLight, LeftLight + direction * leftLength, 1, new Utils.TileActionAttempt(DelegateMethods.CastLight));
-            Utils.PlotTileLine(RightLight, RightLight + direction2 * rightLength, 1, new Utils.TileActionAttempt(DelegateMethods.CastLight));
-        }
-
-        private float PerformBeamHitscan(Vector2 lightPos, Vector2 direction)
-        {
-            float[] laserScanResults = new float[3];
-            Collision.LaserScan(lightPos, direction, 1, LightMax, laserScanResults);
-            return laserScanResults.Average();
-        }
-
-
-     
 
         private static bool IsArenaEnemy(int index)
         {
@@ -264,7 +232,7 @@ namespace ReConquest.Assets.Common
                 int index = NPC.NewNPC(new FromArena(), (int)pos.X, (int)pos.Y + height / 2, type);
                 if (index >= Main.maxNPCs)
                 {
-                    spawnTimer = 60; 
+                    spawnTimer = 60;
                     return;
                 }
 
@@ -288,8 +256,49 @@ namespace ReConquest.Assets.Common
             currentWave++;
             SpawnQueueIndex = 0;
         }
+        private int CountRemaining()
+        {
+            int remaining = NPCs.Count;
+            for (int w = currentWave; w < spawnInfo.numWaves; w++)
+                remaining += spawnInfo.Enemies[w].Length - (w == currentWave ? SpawnQueueIndex : 0);
+            return remaining;
+        }
 
-       
+        private void AnnounceRemaining()
+        {
+            if (spawnInfo.numWaves == 0)
+                return;
+
+            int remaining = CountRemaining();
+            if (remaining == lastRemaining)
+                return;
+            lastRemaining = remaining;
+
+            if (Main.netMode == NetmodeID.Server)
+            {
+                ModPacket packet = Mod.GetPacket();
+                packet.Write(ArenaPackets.Remaining);
+                packet.Write((short)remaining);
+                packet.Send();
+            }
+            else
+            {
+                ShowRemainingText(remaining);
+            }
+        }
+        public void ReceiveRemaining(BinaryReader reader) => ShowRemainingText(reader.ReadInt16());
+        private static void ShowRemainingText(int remaining)
+        {
+            if (Main.dedServ) return;
+
+            string text = remaining == 0 ? "Arena cleared!"
+                        : remaining == 1 ? "1 enemy left"
+                        : remaining + " enemies left";
+            Color color = remaining == 0 ? Color.LimeGreen : Color.Orange;
+
+            CombatText.NewText(Main.LocalPlayer.getRect(), color, text, dramatic: remaining == 0);
+        }
+
         public void ActivateArena(Vector2 ArenaCenter, ArenaSpawnInfo spawns, Vector2[] spawners = null, int width = 0, int height = 0, Point[] wires = null, int maxEnemies = 3, Vector2? cameraFocus = null)
         {
             if (Main.netMode == NetmodeID.MultiplayerClient)
@@ -299,7 +308,7 @@ namespace ReConquest.Assets.Common
             }
 
             if (isActive)
-                closeArena(); // clears the old arena's enemies and state
+                closeArena(); 
 
             spawnInfo = spawns;
             spawnPoints = (spawners == null || spawners.Length == 0) ? new[] { ArenaCenter } : spawners;
@@ -313,11 +322,12 @@ namespace ReConquest.Assets.Common
             spawnTimer = 0;
             spawnLocation = 0;
             wavesCompleted = false;
+            lastRemaining = -1;
             timer = 0;
             isActive = true;
 
             BroadcastState();
-            StartClientEffects(); 
+            StartClientEffects();
         }
 
         public override void PreUpdateWorld()
@@ -325,17 +335,14 @@ namespace ReConquest.Assets.Common
             if (!isActive)
                 return;
 
-           
             if (Main.netMode != NetmodeID.MultiplayerClient)
             {
                 UpdateSpawning();
+                AnnounceRemaining();
 
                 if (wavesCompleted || timer >= MaxDuration)
                     closeArena();
             }
-
-            if (isActive && !Main.dedServ)
-                UpdateLights();
 
             timer++;
         }
@@ -374,6 +381,7 @@ namespace ReConquest.Assets.Common
             spawnTimer = 0;
             wavesCompleted = false;
             timer = 0;
+            lastRemaining = -1;
         }
     }
 
@@ -381,8 +389,6 @@ namespace ReConquest.Assets.Common
     {
         public bool inArena = false;
         public bool cinematic = false;
-
-       
 
         public override void PostUpdate()
         {
@@ -442,13 +448,13 @@ namespace ReConquest.Assets.Common
         public string Context => "ReConquest/ArenaEnemy";
     }
 
-   
+
     public struct ArenaSpawnInfo
     {
         public List<int[]> Enemies;
         public float waveTime;
 
-      
+
         public int numWaves => Enemies?.Count ?? 0;
 
         public ArenaSpawnInfo(List<int[]> enemies, float wavetime)
@@ -457,10 +463,10 @@ namespace ReConquest.Assets.Common
             waveTime = wavetime;
         }
 
-        public static ArenaSpawnInfo none => new ArenaSpawnInfo(new List<int[]>(), 0); //empty spawn info
+        public static ArenaSpawnInfo none => new ArenaSpawnInfo(new List<int[]>(), 0); 
     }
 
-    [Autoload(Side = ModSide.Client)] 
+    [Autoload(Side = ModSide.Client)]
     public class CinematicSystem : ModSystem
     {
         private int UIHideTimer;
@@ -504,7 +510,7 @@ namespace ReConquest.Assets.Common
             }
         }
 
-        
+
         public void PanCamera(Vector2 startPosition, Vector2 endPostion, int framesToEnd, int FramesToRest, int FramesToReturn, EasingStyle style, bool hideUI = false)
         {
             if (hideUI && UIHideTimer != -1) // -1 = hidden indefinitely, leave it
@@ -520,7 +526,7 @@ namespace ReConquest.Assets.Common
             Main.instance.CameraModifiers.Add(modifier);
         }
 
-        
+
         public void HideAllUI(int duration = -1)
         {
             UIHideTimer = duration;
@@ -531,7 +537,7 @@ namespace ReConquest.Assets.Common
             UIHideTimer = 0;
         }
 
-     
+
         public enum EasingStyle
         {
             linear,

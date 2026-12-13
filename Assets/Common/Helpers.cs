@@ -1,5 +1,7 @@
 ﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using ReConquest.Subworlds;
+using ReLogic.Content;
 using SubworldLibrary;
 using System;
 using System.Collections.Generic;
@@ -8,6 +10,7 @@ using System.Text;
 using System.Threading.Tasks;
 using Terraria;
 using Terraria.Audio;
+using Terraria.GameContent;
 using Terraria.ID;
 using Terraria.ModLoader;
 
@@ -18,6 +21,215 @@ namespace ReConquest.Assets.Common
         public static void PlaceTile(int x, int y, int TileType, int style = 0, int direction = -1)
         {
             WorldGen.PlaceObject(x, y, TileType, true, style, 0, -1, direction);
+        }
+        public class OutlineNPC : GlobalNPC
+        {
+            public override bool InstancePerEntity => true;
+
+            private int outlineTime;
+            private Color targetColor = Color.Yellow;
+
+            public float Strength { get; private set; }       
+            public Color CurrentColor { get; private set; } = Color.Yellow;
+
+            public static void AddOutline(NPC npc, int ticks, Color? color = null)
+            {
+                if (Main.dedServ || npc == null || !npc.active) return;
+                OutlineNPC o = npc.GetGlobalNPC<OutlineNPC>();
+                Color c = color ?? Color.Yellow;
+                if (o.Strength < 0.02f) o.CurrentColor = c;   
+                o.targetColor = c;
+                o.outlineTime = ticks;
+            }
+
+            public override void PostAI(NPC npc)
+            {
+                if (Main.dedServ) return;
+                if (outlineTime > 0) outlineTime--;
+
+                Strength = MathHelper.Lerp(Strength, outlineTime > 0 ? 1f : 0f, 0.1f);
+                CurrentColor = Color.Lerp(CurrentColor, targetColor, 0.2f);  
+            }
+        }
+        public interface IOutlineDrawer
+        {
+            void DrawOutlineSilhouette(SpriteBatch spriteBatch, Vector2 screenPos, Color color);
+        }
+        [Autoload(Side = ModSide.Client)]
+        public class NPCOutlineSystem : ModSystem
+        {
+            public static float Thickness = 1.5f;   
+
+            private static Asset<Effect> fillFx;
+            private static Asset<Effect> dilateFx;
+            private static RenderTarget2D target;
+            private static bool hasOutlines;
+            private static Vector2 renderedScreenPos;
+            public override void Load()
+            {
+                fillFx = Mod.Assets.Request<Effect>("Assets/Shaders/OutlineFill", AssetRequestMode.ImmediateLoad);
+                dilateFx = Mod.Assets.Request<Effect>("Assets/Shaders/OutlineDilate", AssetRequestMode.ImmediateLoad);
+                Main.QueueMainThreadAction(() =>
+                {
+                    On_Main.DoDraw += RenderSilhouettes;
+                    On_Main.DoDraw_DrawNPCsOverTiles += CompositeOutlines;
+                });
+            }
+
+            public override void Unload()
+            {               
+                fillFx = null;
+                dilateFx = null;
+                Main.QueueMainThreadAction(() =>
+                {
+                    target?.Dispose();
+                    target = null;
+                });
+            }
+            private static void RenderSilhouettes(On_Main.orig_DoDraw orig, Main self, GameTime gameTime)
+            {
+                hasOutlines = false;
+                if (!Main.gameMenu)
+                    RenderSilhouetteTexture();
+                orig(self, gameTime);
+            }
+
+            private static void RenderSilhouetteTexture()
+            {
+                bool any = false;
+                for (int i = 0; i < Main.maxNPCs && !any; i++)
+                    any = HasOutline(Main.npc[i], out _);
+                if (!any)
+                    return;
+
+               
+                EnsureTarget(Main.graphics.GraphicsDevice);
+                SpriteBatch sb = Main.spriteBatch;
+                RenderTargetBinding[] previous = Main.graphics.GraphicsDevice.GetRenderTargets();
+
+                renderedScreenPos = Main.screenPosition;
+                hasOutlines = true;
+
+                Main.graphics.GraphicsDevice.SetRenderTarget(target);
+                Main.graphics.GraphicsDevice.Clear(Color.Transparent);
+                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+                    DepthStencilState.None, RasterizerState.CullNone, fillFx.Value, Main.GameViewMatrix.TransformationMatrix);
+
+                for (int i = 0; i < Main.maxNPCs; i++)
+                {
+                    NPC npc = Main.npc[i];
+                    if (!HasOutline(npc, out OutlineNPC outline))
+                        continue;
+
+                    Color color = outline.CurrentColor * outline.Strength;
+                    if (npc.ModNPC is IOutlineDrawer drawer)
+                    {
+                        drawer.DrawOutlineSilhouette(sb, renderedScreenPos, color);
+                    }
+                    else
+                    {
+                        var tex = TextureAssets.Npc[npc.type].Value;
+                        Rectangle frame = npc.frame;
+                        SpriteEffects fx = npc.spriteDirection == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                        Vector2 pos = npc.Center - renderedScreenPos + new Vector2(0f, npc.gfxOffY);
+                        sb.Draw(tex, pos, frame, color, npc.rotation, frame.Size() / 2f, npc.scale, fx, 0f);
+                    }
+                }
+                sb.End();
+
+                Main.graphics.GraphicsDevice.SetRenderTargets(previous);
+            }
+
+            private static void DrawOutlines(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
+            {
+                if (!Main.gameMenu)
+                    TryDrawOutlines();
+                orig(self);   
+            }
+
+            private static bool HasOutline(NPC npc, out OutlineNPC outline)
+            {
+                outline = null;
+                return npc.active && npc.TryGetGlobalNPC(out outline) && outline.Strength > 0.015f;
+            }
+            private static void CompositeOutlines(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
+            {
+                if (hasOutlines && target != null && !Main.gameMenu)
+                {
+                    Effect dilate = dilateFx.Value;
+                    dilate.Parameters["texelSize"].SetValue(new Vector2(1f / target.Width, 1f / target.Height));
+                    dilate.Parameters["thickness"].SetValue(Thickness);
+
+                    Vector2 offset = new Vector2((float)Math.Round(renderedScreenPos.X - Main.screenPosition.X),
+                                                 (float)Math.Round(renderedScreenPos.Y - Main.screenPosition.Y));
+
+                    Main.spriteBatch.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+                        DepthStencilState.None, Main.Rasterizer, dilate);
+                    Main.spriteBatch.Draw(target, offset, Color.White);
+                    Main.spriteBatch.End();
+                }
+                orig(self);
+            }
+            private static void TryDrawOutlines()
+            {
+                bool any = false;
+                for (int i = 0; i < Main.maxNPCs && !any; i++)
+                    any = HasOutline(Main.npc[i], out _);
+                if (!any)
+                    return;
+
+                GraphicsDevice gd = Main.graphics.GraphicsDevice;
+                EnsureTarget(gd);
+                SpriteBatch sb = Main.spriteBatch;
+                RenderTargetBinding[] previous = gd.GetRenderTargets();
+
+                gd.SetRenderTarget(target);
+                gd.Clear(Color.Transparent);
+                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+                    DepthStencilState.None, RasterizerState.CullNone, fillFx.Value, Main.GameViewMatrix.TransformationMatrix);
+
+                for (int i = 0; i < Main.maxNPCs; i++)
+                {
+                    NPC npc = Main.npc[i];
+                    if (!HasOutline(npc, out OutlineNPC outline))
+                        continue;
+
+                    Color color = outline.CurrentColor * outline.Strength;  
+                    if (npc.ModNPC is IOutlineDrawer drawer)
+                    {
+                        drawer.DrawOutlineSilhouette(sb, Main.screenPosition, color);
+                    }
+                    else
+                    {
+                        var tex = TextureAssets.Npc[npc.type].Value;
+                        Rectangle frame = npc.frame;
+                        SpriteEffects fx = npc.spriteDirection == 1 ? SpriteEffects.FlipHorizontally : SpriteEffects.None;
+                        Vector2 pos = npc.Center - Main.screenPosition + new Vector2(0f, npc.gfxOffY);
+                        sb.Draw(tex, pos, frame, color, npc.rotation, frame.Size() / 2f, npc.scale, fx, 0f);
+                    }
+                }
+                sb.End();
+
+                gd.SetRenderTargets(previous);
+
+                Effect dilate = dilateFx.Value;
+                dilate.Parameters["texelSize"].SetValue(new Vector2(1f / target.Width, 1f / target.Height));
+                dilate.Parameters["thickness"].SetValue(Thickness);
+
+                sb.Begin(SpriteSortMode.Deferred, BlendState.AlphaBlend, SamplerState.PointClamp,
+                    DepthStencilState.None, Main.Rasterizer, dilate);
+                sb.Draw(target, Vector2.Zero, Color.White);
+                sb.End();
+            }
+
+            private static void EnsureTarget(GraphicsDevice gd)
+            {
+                if (target != null && target.Width == Main.screenWidth && target.Height == Main.screenHeight)
+                    return;
+
+                target?.Dispose();
+                target = new RenderTarget2D(gd, Main.screenWidth, Main.screenHeight);
+            }
         }
         public abstract class TileTriggerPlayer : ModPlayer
         {

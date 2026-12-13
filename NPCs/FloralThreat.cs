@@ -12,6 +12,7 @@ using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
+using static ReConquest.Assets.Common.Helpers;
 
 namespace ReConquest.NPCs 
 { 
@@ -37,6 +38,7 @@ namespace ReConquest.NPCs
 
             });
         }
+        private float lastState = -1f;
         private enum ActionState
         {
             Asleep,
@@ -57,8 +59,8 @@ namespace ReConquest.NPCs
         }
         public override void SetDefaults()
         {
-            NPC.width = 42;
-            NPC.height = 45;
+            NPC.width = 40;
+            NPC.height = 32;
             NPC.damage = 30;
             NPC.defense = 5;
             NPC.lifeMax = 60;
@@ -121,7 +123,9 @@ namespace ReConquest.NPCs
             {
                 AI_State = (float)ActionState.Spit;
                 AI_Timer = 0;
+                NPC.netUpdate = true;
             }
+
 
         }
 
@@ -145,6 +149,7 @@ namespace ReConquest.NPCs
                     AI_Timer = 0;
                     Projectile.NewProjectile(source, position, direction * speed, type, damage, 0f, Main.myPlayer);
                     AI_State = (float)ActionState.Notice;
+                    NPC.netUpdate = true;
                 }
 
             }
@@ -158,8 +163,24 @@ namespace ReConquest.NPCs
                 Gore.NewGore(NPC.GetSource_Death(), NPC.position, NPC.velocity, Mod.Find<ModGore>("Floral2").Type, 1f);
             }
         }
+        private int spitTicks;
         public override void AI()
         {
+            if (AI_State == (float)ActionState.Spit)
+            {
+                if (lastState != (float)ActionState.Spit)
+                {
+                    spitTicks = 0;
+                    OutlineNPC.AddOutline(NPC, 25, Color.Yellow);  
+                }
+
+                spitTicks++;
+                if (spitTicks == 25)
+                    OutlineNPC.AddOutline(NPC, 20, Color.Red);      
+            }
+
+            lastState = AI_State;   
+
             switch (AI_State)
             {
                 case (float)ActionState.Asleep:
@@ -172,6 +193,7 @@ namespace ReConquest.NPCs
                     Move();
                     break;
                 case (float)ActionState.Spit:
+                  
                     Spit();
                     break;
             }

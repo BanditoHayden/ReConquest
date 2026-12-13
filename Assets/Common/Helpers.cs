@@ -139,14 +139,6 @@ namespace ReConquest.Assets.Common
 
                 Main.graphics.GraphicsDevice.SetRenderTargets(previous);
             }
-
-            private static void DrawOutlines(On_Main.orig_DoDraw_DrawNPCsOverTiles orig, Main self)
-            {
-                if (!Main.gameMenu)
-                    TryDrawOutlines();
-                orig(self);   
-            }
-
             private static bool HasOutline(NPC npc, out OutlineNPC outline)
             {
                 outline = null;

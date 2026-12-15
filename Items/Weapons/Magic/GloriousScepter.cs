@@ -28,8 +28,8 @@ namespace ReConquest.Items.Weapons.Magic
             Item.noMelee = true;
             Item.rare = 4;
             // Use Properties
-            Item.useTime = 60;
-            Item.useAnimation = 60;
+            Item.useTime = 45;
+            Item.useAnimation = 45;
             Item.useStyle = ItemUseStyleID.Shoot;
             Item.noUseGraphic = false;
             Item.UseSound = SoundID.Item43;

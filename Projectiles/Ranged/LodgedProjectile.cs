@@ -122,15 +122,3 @@ namespace ReConquest.Projectiles.Ranged
         }
     }
 
-// spawn the projectile
-/*Projectile.NewProjectile(
-    proj.GetSource_FromThis(),
-    proj.Center,                                  // where the arrow struck
-    proj.velocity.SafeNormalize(Vector2.UnitX),   // only used for the arrow's angle
-    ModContent.ProjectileType<Pincushion>(),
-    Math.Max(1, damageDone / 2),                  // burst damage per pin
-    0f,
-    Player.whoAmI,
-    ai0: target.whoAmI);        
- * 
- */

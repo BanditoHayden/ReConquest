@@ -276,6 +276,11 @@ Items: {
 		Tooltip: ""
 		DisplayName: Unnamed Accessory
 	}
+
+	PainTrain: {
+		DisplayName: Pain Train
+		Tooltip: ""
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -357,6 +362,9 @@ Projectiles: {
 	SineWave.DisplayName: Sine Wave
 	EyeProj.DisplayName: Eye Proj
 	SandTornado.DisplayName: Sand Tornado
+	HeldRevolver.DisplayName: Held Revolver
+	RevolverThrown.DisplayName: Revolver Thrown
+	FireBullet.DisplayName: Fire Bullet
 }
 
 NPCs: {
@@ -434,6 +442,16 @@ Buffs: {
 		DisplayName: Vortex Flames
 		Description: Mods.ReConquest.Buffs.VortexFlames.Description
 	}
+
+	Steamy: {
+		DisplayName: Steamy
+		Description: Mods.ReConquest.Buffs.Steamy.Description
+	}
+
+	SteamyCooldown: {
+		DisplayName: Steamy Cooldown
+		Description: Mods.ReConquest.Buffs.SteamyCooldown.Description
+	}
 }
 
 Keybinds: {
@@ -441,4 +459,5 @@ Keybinds: {
 	ToggleSkillTree.DisplayName: Toggle Skill Tree
 	test.DisplayName: test
 	"Open Skill Tree.DisplayName": Open  Skill  Tree
+	"Reload Weapon.DisplayName": Reload  Weapon
 }

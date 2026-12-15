@@ -18,10 +18,10 @@ namespace ReConquest.Items.Weapons.Melee
     {
         public override void SetStaticDefaults()
         {
-            ItemID.Sets.SkipsInitialUseSound[Item.type] = true; // This skips use animation-tied sound playback, so that we're able to make it be tied to use time instead in the UseItem() hook.
-            ItemID.Sets.Spears[Item.type] = true; // This allows the game to recognize our new item as a spear.
+            ItemID.Sets.SkipsInitialUseSound[Item.type] = true; 
+            ItemID.Sets.Spears[Item.type] = true;
             CreativeItemSacrificesCatalog.Instance.SacrificeCountNeededByItemId[Type] = 1;
-            // Tooltip.SetDefault("Has a chance to spawn a tornado on hit");
+            
         }
         public override void SetDefaults()
         {
@@ -39,6 +39,7 @@ namespace ReConquest.Items.Weapons.Melee
             Item.autoReuse = true;
             Item.noMelee = true;
             Item.noUseGraphic = true;
+            Item.channel = true;
             // Weapon Properties
             Item.damage = 22;
             Item.knockBack = 2f;

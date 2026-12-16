@@ -273,7 +273,7 @@ Items: {
 	}
 
 	UnnamedAccessory: {
-		Tooltip: ""
+		Tooltip: Critical hits summon portals that spawn javelins (w description)
 		DisplayName: Unnamed Accessory
 	}
 
@@ -365,6 +365,9 @@ Projectiles: {
 	HeldRevolver.DisplayName: Held Revolver
 	RevolverThrown.DisplayName: Revolver Thrown
 	FireBullet.DisplayName: Fire Bullet
+	FloralPuddle.DisplayName: Floral Puddle
+	FloralGlob.DisplayName: Floral Glob
+	FloralCloud.DisplayName: Floral Cloud
 }
 
 NPCs: {
@@ -400,6 +403,7 @@ NPCs: {
 	GiantMusnail.DisplayName: Giant Musnail
 	Deathstalker.DisplayName: Deathstalker
 	Deathwall.DisplayName: Deathwall
+	IceHead.DisplayName: Ice Head
 }
 
 Buffs: {

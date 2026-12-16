@@ -80,7 +80,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
         }
         private bool stage2;
-       
+
         private TelegraphLine seedTelegraph;
       
         private Vector2 seedDir;

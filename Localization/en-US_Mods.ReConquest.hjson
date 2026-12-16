@@ -290,6 +290,11 @@ Biomes: {
 		TownNPCDialogueName: the Dark Dawn Biome
 		DisplayName: Dark Dawn Biome
 	}
+
+	PostEyeBiome: {
+		DisplayName: Post-Eye of Cthulhu
+		TownNPCDialogueName: the Post Eye Biome
+	}
 }
 
 Projectiles: {
@@ -465,3 +470,5 @@ Keybinds: {
 	"Open Skill Tree.DisplayName": Open  Skill  Tree
 	"Reload Weapon.DisplayName": Reload  Weapon
 }
+
+Bestiary.AfterEyeOfCthulhu: Defeat the Eye of Cthulhu

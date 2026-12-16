@@ -1,4 +1,6 @@
 ﻿
+using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Graphics;
 using ReConquest.Buffs;
 using ReConquest.Items.Weapons.Magic;
 using System;
@@ -7,10 +9,12 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Terraria;
+using Terraria.GameContent.Bestiary;
 using Terraria.GameContent.ItemDropRules;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria.ModLoader.Utilities;
+using static ReConquest.Biomes.BeastiaryFakeBiomes;
 
 namespace ReConquest.NPCs
 {
@@ -24,6 +28,21 @@ namespace ReConquest.NPCs
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.Zombie];
+            NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers(0)
+            {
+                Velocity = 1f,
+                Direction = -1
+
+            };
+            NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, drawModifiers);
+        }
+        public override void SetBestiary(BestiaryDatabase database, BestiaryEntry bestiaryEntry)
+        {
+            bestiaryEntry.Info.AddRange(new IBestiaryInfoElement[] {
+                BestiaryDatabaseNPCsPopulator.CommonTags.SpawnConditions.Times.NightTime,
+                ModContent.GetInstance<PostEyeBiome>().ModBiomeBestiaryInfoElement,
+                new FlavorTextBestiaryInfoElement("wadap"),
+            });
         }
         public override void SetDefaults()
         {
@@ -71,6 +90,46 @@ namespace ReConquest.NPCs
         {
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<CRTGun>(), 11));
 
+        }
+        private Vector2 lagShift;
+        private int lagTimer;
+        private uint lastTick;
+        private bool shifted;
+
+        public override bool PreDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+        {
+            if (!NPC.IsABestiaryIconDummy)
+                return true;
+
+            if (Main.GameUpdateCount != lastTick)
+            {
+                lastTick = Main.GameUpdateCount;
+
+                if (lagTimer > 0)
+                {
+                    lagTimer--;
+                    if (lagTimer == 0)
+                        lagShift = Vector2.Zero;         
+                }
+                else if (Main.rand.NextBool(40))        
+                {
+                    lagTimer = Main.rand.Next(4, 10);     
+                    lagShift = Main.rand.NextVector2Circular(14f, 14f);
+                }
+            }
+
+            NPC.position += lagShift;
+            shifted = true;
+            return true;
+        }
+
+        public override void PostDraw(SpriteBatch spriteBatch, Vector2 screenPos, Color drawColor)
+        {
+            if (shifted)
+            {
+                NPC.position -= lagShift;                
+                shifted = false;
+            }
         }
     }
 }

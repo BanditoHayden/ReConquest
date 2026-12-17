@@ -13,23 +13,30 @@ using Terraria;
 using Terraria.ModLoader;
 using Mono.Cecil;
 using ReConquest.Assets.Common;
+using ReConquest.Assets.Particles;
 
 namespace ReConquest.Projectiles.Melee
 {
     public class StygianBladeProj : ModProjectile
     {
-        private float SWINGRANGE = 1f * (float)Math.PI; // The angle a swing attack covers (300 deg)
-        private const float FIRSTHALFSWING = 0.5f; // How much of the swing happens before it reaches the target angle (in relation to swingRange
-        private const float WINDUP = 0.15f; // How far back the player's hand goes when winding their attack (in relation to swingRange)
-        private const float UNWIND = 0.5f; // When should the sword start disappearing
+        private float SWINGRANGE = 1f * (float)Math.PI; 
+        private const float FIRSTHALFSWING = 0.5f; 
+        private const float WINDUP = 0.15f; 
+        private const float UNWIND = 0.5f; 
 
-        private enum AttackType // Which attack is being performed
+        private const float SwingDamageMult = 1f;       
+        private const float ReverseDamageMult = 1.2f;   
+        private const float NovaDamageMult = 2.5f;      
+        private const int HitStopNormal = 3;           
+        private const int HitStopFinisher = 5;
+        private int hitStop;
+
+        private enum AttackType 
         {
-            // Swings are normal sword swings that can be slightly aimed
-            // Swings goes through the full cycle of animations
+           
             Swing,
             Reverse,
-            Stab,
+            Nova, 
         }
 
         private enum AttackStage
@@ -40,23 +47,10 @@ namespace ReConquest.Projectiles.Melee
         }
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Player player = Main.player[Main.myPlayer];
-            MyPlayer modPlayer = player.GetModPlayer<MyPlayer>();
-            if (CurrentAttack == AttackType.Swing) {
-                player.GetModPlayer<MyPlayer>().ScreenShake = 3;
-            }
-            if (CurrentAttack == AttackType.Stab)
-            {
-                player.GetModPlayer<MyPlayer>().ScreenShake = 3;
-                damageDone = (int)(damageDone * 1.75f);
-            } else
-            {
-                damageDone = (int)(damageDone * 0.85f);
-            }
+            Main.player[Main.myPlayer].GetModPlayer<MyPlayer>().ScreenShake = 3;
+            hitStop = Math.Max(hitStop, HitStopNormal);   
             target.AddBuff(BuffID.OnFire, 60);
-
         }
-        // These properties wrap the usual ai and localAI arrays for cleaner and easier to understand code.
         private AttackType CurrentAttack
         {
             get => (AttackType)Projectile.ai[0];
@@ -69,23 +63,23 @@ namespace ReConquest.Projectiles.Melee
             set
             {
                 Projectile.localAI[0] = (float)value;
-                Timer = 0; // reset the timer when the projectile switches states
+                Timer = 0; 
             }
         }
-        private Vector2 secretVariable;
-        private ref float InitialAngle => ref Projectile.ai[1]; // Angle aimed in (with constraints)
-        private ref float Timer => ref Projectile.ai[2]; // Timer to keep track of progression of each stage
-        private ref float Progress => ref Projectile.localAI[1]; // Position of sword relative to initial angle
+        private ref float InitialAngle => ref Projectile.ai[1]; 
+        private ref float Timer => ref Projectile.ai[2];
+        private ref float Progress => ref Projectile.localAI[1];
 
-        // We define timing functions for each stage, taking into account melee attack speed
-        // Note that you can change this to suit the need of your projectile
+        
         private Player Owner => Main.player[Projectile.owner];
 
         public float prepTime => 12f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
         public float execTime => 8f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
         public float unwindExecTime => 8f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
-        public float stabExecTime => 6f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
         public float hideTime => 12f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
+        public float novaWindup => 16f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
+        public float novaSlamTime => 6f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
+        public float novaRecover => 16f / Owner.GetTotalAttackSpeed(Projectile.DamageType);
 
         public override void SetStaticDefaults()
         {
@@ -94,16 +88,16 @@ namespace ReConquest.Projectiles.Melee
 
         public override void SetDefaults()
         {
-            Projectile.width = 80; // Hitbox width of projectile
-            Projectile.height = 80; // Hitbox height of projectile
-            Projectile.friendly = true; // Projectile hits enemies
-            Projectile.timeLeft = 180; // Time it takes for projectile to expire
-            Projectile.penetrate = -1; // Projectile pierces infinitely
-            Projectile.tileCollide = false; // Projectile does not collide with tiles
-            Projectile.usesLocalNPCImmunity = true; // Uses local immunity frames
-            Projectile.localNPCHitCooldown = -1; // We set this to -1 to make sure the projectile doesn't hit twice
-            Projectile.ownerHitCheck = true; // Make sure the owner of the projectile has line of sight to the target (aka can't hit things through tile).
-            Projectile.DamageType = DamageClass.Melee; // Projectile is a melee projectile
+            Projectile.width = 80; 
+            Projectile.height = 80; 
+            Projectile.friendly = true;
+            Projectile.timeLeft = 180; 
+            Projectile.penetrate = -1; 
+            Projectile.tileCollide = false; 
+            Projectile.usesLocalNPCImmunity = true; 
+            Projectile.localNPCHitCooldown = -1; 
+            Projectile.ownerHitCheck = true; 
+            Projectile.DamageType = DamageClass.Melee; 
         }
 
         public override void OnSpawn(IEntitySource source)
@@ -113,14 +107,13 @@ namespace ReConquest.Projectiles.Melee
 
             if (Projectile.spriteDirection == 1)
             {
-                // However, we limit the rangle of possible directions so it does not look too ridiculous
                 targetAngle = MathHelper.Clamp(targetAngle, (float)-Math.PI * 1 / 3, (float)Math.PI * 1 / 6);
             }
             else
             {
                 if (targetAngle < 0)
                 {
-                    targetAngle += 2 * (float)Math.PI; // This makes the range continuous for easier operations
+                    targetAngle += 2 * (float)Math.PI; 
                 }
 
                 targetAngle = MathHelper.Clamp(targetAngle, (float)Math.PI * 5 / 6, (float)Math.PI * 4 / 3);
@@ -130,54 +123,57 @@ namespace ReConquest.Projectiles.Melee
             CurrentAttack = (AttackType)((int)Projectile.ai[0]);
             if (CurrentAttack == AttackType.Swing)
             {
-                InitialAngle = targetAngle - FIRSTHALFSWING * SWINGRANGE * Projectile.spriteDirection; // Otherwise, we calculate the angle
+                InitialAngle = targetAngle - FIRSTHALFSWING * SWINGRANGE * Projectile.spriteDirection; 
                 
             }
             else if (CurrentAttack == AttackType.Reverse)
             {
                 SWINGRANGE = MathHelper.Pi * 0.8f;
-                InitialAngle = targetAngle - FIRSTHALFSWING * SWINGRANGE * Projectile.spriteDirection + MathHelper.ToRadians(72) * Projectile.spriteDirection; // Otherwise, we calculate the angle
+                InitialAngle = targetAngle - FIRSTHALFSWING * SWINGRANGE * Projectile.spriteDirection + MathHelper.ToRadians(72) * Projectile.spriteDirection; 
                 
             }
-            else if (CurrentAttack == AttackType.Stab)
+else if (CurrentAttack == AttackType.Nova)
             {
-                SWINGRANGE = 0;
-                secretVariable = Owner.MountedCenter.DirectionTo(Main.MouseWorld);
-                InitialAngle = Owner.Center.AngleTo(Main.MouseWorld);
+                SWINGRANGE = 3.2f;  
+                InitialAngle = Projectile.spriteDirection == 1 ? -2.2f : MathHelper.Pi + 2.2f;
             }
 
         }
 
         public override void SendExtraAI(BinaryWriter writer)
         {
-            // Projectile.spriteDirection for this projectile is derived from the mouse position of the owner in OnSpawn, as such it needs to be synced. spriteDirection is not one of the fields automatically synced over the network. All Projectile.ai slots are used already, so we will sync it manually. 
             writer.Write((sbyte)Projectile.spriteDirection);
-            writer.WriteVector2(secretVariable);
         }
 
         public override void ReceiveExtraAI(BinaryReader reader)
         {
             Projectile.spriteDirection = reader.ReadSByte();
-            secretVariable = reader.ReadVector2();
         }
         public override void AI()
         {
-            // Extend use animation until projectile is killed
             Owner.itemAnimation = 2;
             Owner.itemTime = 2;
 
             
 
-            // Kill the projectile if the player dies or gets crowd controlled
             if (!Owner.active || Owner.dead || Owner.noItems || Owner.CCed)
             {
                 Projectile.Kill();
                 return;
             }
 
-            // AI depends on stage and attack
-            // Note that these stages are to facilitate the scaling effect at the beginning and end
-            // If this is not desireable for you, feel free to simplify
+            if (hitStop > 0)
+            {
+                hitStop--;
+                Projectile.timeLeft++;  
+                SetSwordPosition();
+                return;
+            }
+
+         
+            if (CurrentAttack == AttackType.Nova)
+                DoNova();
+            else
             switch (CurrentStage)
             {
                 case AttackStage.Prepare:
@@ -197,7 +193,6 @@ namespace ReConquest.Projectiles.Melee
 
         public override bool PreDraw(ref Color lightColor)
         {
-            // Calculate origin of sword (hilt) based on orientation and offset sword rotation (as sword is angled in its sprite)
             Vector2 origin;
             float rotationOffset;
             SpriteEffects effects;
@@ -219,11 +214,9 @@ namespace ReConquest.Projectiles.Melee
 
             Main.spriteBatch.Draw(texture, Projectile.Center - Main.screenPosition, default, lightColor * Projectile.Opacity, Projectile.rotation + rotationOffset, origin, Projectile.scale, effects, 0);
 
-            // Since we are doing a custom draw, prevent it from normally drawing
             return false;
         }
 
-        // Find the start and end of the sword and use a line collider to check for collision with enemies
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
         {
             Vector2 start = Owner.MountedCenter;
@@ -232,7 +225,6 @@ namespace ReConquest.Projectiles.Melee
             return Collision.CheckAABBvLineCollision(targetHitbox.TopLeft(), targetHitbox.Size(), start, end, 15f * Projectile.scale, ref collisionPoint);
         }
 
-        // Do a similar collision check for tiles
         public override void CutTiles()
         {
             Vector2 start = Owner.MountedCenter;
@@ -240,26 +232,32 @@ namespace ReConquest.Projectiles.Melee
             Utils.PlotTileLine(start, end, 15 * Projectile.scale, DelegateMethods.CutTiles);
         }
 
-        // We make it so that the projectile can only do damage in its release and unwind phases
         public override bool? CanDamage()
         {
-            if (CurrentStage == AttackStage.Prepare)
+            if (CurrentStage == AttackStage.Prepare || CurrentAttack == AttackType.Nova)
                 return false;
             return base.CanDamage();
         }
 
         public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
         {
-            // Make knockback go away from player
             modifiers.HitDirectionOverride = target.position.X > Owner.MountedCenter.X ? 1 : -1;
 
-            // If the NPC is hit by the spin attack, increase knockback slightly
+            switch (CurrentAttack)
+            {
+                case AttackType.Swing:
+                    modifiers.FinalDamage *= SwingDamageMult;
+                    break;
+                case AttackType.Reverse:
+                    modifiers.FinalDamage *= ReverseDamageMult;
+                    break;
+}
+
         }
 
-        // Function to easily set projectile and arm position
         public void SetSwordPosition()
         {
-            if (CurrentAttack == AttackType.Reverse || CurrentAttack == AttackType.Swing)
+            if (CurrentAttack == AttackType.Reverse || CurrentAttack == AttackType.Swing || CurrentAttack == AttackType.Nova)
             {
                 Projectile.rotation = InitialAngle + Projectile.spriteDirection * Progress;
             }
@@ -268,36 +266,88 @@ namespace ReConquest.Projectiles.Melee
                 Projectile.rotation = InitialAngle;
             }
 
-            // Set composite arm allows you to set the rotation of the arm and stretch of the front and back arms independently
-            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - MathHelper.ToRadians(90f)); // set arm position (90 degree offset since arm starts lowered)
-            Vector2 armPosition = Owner.GetFrontHandPosition(Player.CompositeArmStretchAmount.Full, Projectile.rotation - (float)Math.PI / 2); // get position of hand
+            Owner.SetCompositeArmFront(true, Player.CompositeArmStretchAmount.Full, Projectile.rotation - MathHelper.ToRadians(90f)); 
+            Vector2 armPosition = Owner.GetFrontHandPosition(Player.CompositeArmStretchAmount.Full, Projectile.rotation - (float)Math.PI / 2); 
 
             armPosition.Y += Owner.gfxOffY;
-            Projectile.Center = armPosition; // Set projectile to arm position
-            if (CurrentAttack == AttackType.Stab)
-            {
-                Projectile.Center -= secretVariable * (1f - Progress) * 20;
-                if (Progress >= 0.9f)
-                {
-                    int a = Projectile.NewProjectile(Projectile.GetSource_FromThis(), armPosition + secretVariable * 40 * Projectile.scale, secretVariable * 20 / stabExecTime * 5, ModContent.ProjectileType<StygianBladeShoot>(), Projectile.damage, Projectile.knockBack, Projectile.owner);
-                    Main.projectile[a].rotation = InitialAngle;
-                    Main.projectile[a].scale = Projectile.scale;
-                    Projectile.Kill();
-                }
-            }
-            Projectile.scale = Owner.GetAdjustedItemScale(Owner.HeldItem); // Slightly scale up the projectile and also take into account melee size modifiers
+            Projectile.Center = armPosition;
+            Projectile.scale = Owner.GetAdjustedItemScale(Owner.HeldItem); 
 
-            Owner.heldProj = Projectile.whoAmI; // set held projectile to this projectile
+            Owner.heldProj = Projectile.whoAmI;
         }
 
-        // Function facilitating the taking out of the sword
+        private Vector2 SwordTip => Projectile.Center + Projectile.rotation.ToRotationVector2() * (Projectile.Size.Length() * Projectile.scale);
+
+        private void DoNova()
+        {
+            switch (CurrentStage)
+            {
+                case AttackStage.Prepare:
+                    Progress = 0f;
+                    if (Timer == 0)
+                        SoundEngine.PlaySound(SoundID.Item1 with { Pitch = -0.4f }, Owner.Center);
+
+                    if (!Main.dedServ && Main.rand.NextBool(3))
+                    {
+                        Dust d = Dust.NewDustPerfect(SwordTip, DustID.Torch, new Vector2(0f, -1.5f), 0, default, 1.3f);
+                        d.noGravity = true;
+                    }
+
+                    if (Timer >= novaWindup)
+                        CurrentStage = AttackStage.Execute;
+                    break;
+
+                case AttackStage.Execute:
+                    Progress = MathHelper.SmoothStep(0, SWINGRANGE, Timer / novaSlamTime);
+
+                    if (!Main.dedServ)
+                    {
+                        for (int i = 0; i < 3; i++)
+                        {
+                            Vector2 along = Projectile.Center + Projectile.rotation.ToRotationVector2() * Main.rand.NextFloat(30f, Projectile.Size.Length() * Projectile.scale);
+                            Dust d = Dust.NewDustPerfect(along, DustID.Torch, Vector2.Zero, 0, default, 1.5f);
+                            d.noGravity = true;
+                        }
+                    }
+                    if (Timer >= novaSlamTime)
+                    {
+                        NovaImpact();
+                        CurrentStage = AttackStage.Unwind;
+                    }
+                    break;
+
+                default:
+                    Progress = SWINGRANGE;  
+                    if (Timer >= novaRecover)
+                        Projectile.Kill();
+                    break;
+            }
+        }
+
+        private void NovaImpact()
+        {
+            hitStop = HitStopFinisher;   
+            NovaImpactSpawn();
+        }
+
+        private void NovaImpactSpawn()
+        {
+            if (Main.myPlayer != Projectile.owner)
+                return;
+
+            Projectile.NewProjectile(Projectile.GetSource_FromThis(), SwordTip, Vector2.Zero,
+                ModContent.ProjectileType<StygianNova>(), (int)(Projectile.damage * NovaDamageMult), Projectile.knockBack, Projectile.owner);
+
+            Owner.GetModPlayer<MyPlayer>().ScreenShake = 8;
+        }
+
         private void PrepareStrike()
         {
             var source = Projectile.GetSource_FromAI();
             if (CurrentAttack == AttackType.Swing)
             {
-                Progress = 0; // Calculates rotation from initial angle
-                SoundEngine.PlaySound(SoundID.Item1); // Play sword sound here since playing it on spawn is too early
+                Progress = 0; 
+                SoundEngine.PlaySound(SoundID.Item1); 
                 if (Main.rand.NextBool())
                 {
                     CurrentStage = AttackStage.Execute;
@@ -311,10 +361,10 @@ namespace ReConquest.Projectiles.Melee
             if (CurrentAttack == AttackType.Reverse)
             {
                 Progress = 1f;
-                SoundEngine.PlaySound(SoundID.Item1); // Play sword sound here since playing it on spawn is too early
+                SoundEngine.PlaySound(SoundID.Item1);
                 if (Main.rand.NextBool())
                 {
-                    CurrentStage = AttackStage.Execute; // If attack is over prep time, we go to next stage
+                    CurrentStage = AttackStage.Execute; 
                     var proj = Projectile.NewProjectileDirect(source, Owner.MountedCenter, new Vector2(Owner.direction, 0f), ModContent.ProjectileType<SBS>(), Projectile.damage, Projectile.knockBack, Owner.whoAmI, Owner.direction * Owner.gravDir, unwindExecTime + hideTime, Projectile.scale);
                     if (proj.ModProjectile is SBS modProj)
                     {
@@ -323,16 +373,9 @@ namespace ReConquest.Projectiles.Melee
                     }
                 }
             }
-            if (CurrentAttack == AttackType.Stab)
-            {
-                Progress = 0f;
-                SoundEngine.PlaySound(SoundID.Item1); // Play sword sound here since playing it on spawn is too early
-                if (Main.rand.NextBool())
-                    CurrentStage = AttackStage.Execute; // If attack is over prep time, we go to next stage
-            }
+
         }
 
-        // Function facilitating the first half of the swing
         private void ExecuteStrike()
         {
             
@@ -355,18 +398,9 @@ namespace ReConquest.Projectiles.Melee
                     CurrentStage = AttackStage.Unwind;
                 }
             }
-            else if (CurrentAttack == AttackType.Stab)
-            {
-                Progress = MathHelper.SmoothStep(0, 1, Timer / stabExecTime);
 
-                if (Timer >= stabExecTime)
-                {
-                    CurrentStage = AttackStage.Unwind;
-                }
-            }
         }
 
-        // Function facilitating the latter half of the swing where the sword disappears
         private void UnwindStrike()
         {
             if (CurrentAttack == AttackType.Swing)
@@ -389,85 +423,86 @@ namespace ReConquest.Projectiles.Melee
                 }
 
             }
-            else if (CurrentAttack == AttackType.Stab)
-            {
-                Progress = 1;
 
-                if (Timer >= hideTime)
-                {
-                    Projectile.Kill();
-                }
-            }
         }
         public override void OnKill(int timeLeft)
         {
             base.OnKill(timeLeft);
         }
     }
-    public class StygianBladeShoot : ModProjectile
+    public class StygianNova : ModProjectile
     {
-        private ref float angVel => ref Projectile.ai[0];
-        private ref float Timer => ref Projectile.ai[1];
+        private const float Radius = 130f;
+        private const bool UseScreenShockwave = true;   
 
-        public override string Texture => "ReConquest/Projectiles/Melee/StygianBladeProj";
+        public override string Texture => "Terraria/Images/Projectile_" + ProjectileID.EyeLaser;
 
-        public override void SetStaticDefaults()
-        {
-            ProjectileID.Sets.TrailCacheLength[Projectile.type] = 50;    //The length of old position to be recorded
-            ProjectileID.Sets.TrailingMode[Projectile.type] = 3;
-        }
         public override void SetDefaults()
         {
-            Projectile.width = 80; // Hitbox width of projectile
-            Projectile.height = 80; // Hitbox height of projectile
-            Projectile.friendly = true; // Projectile hits enemies
-            Projectile.timeLeft = 100; // Time it takes for projectile to expire
-            Projectile.penetrate = -1; // Projectile pierces infinitely
-            Projectile.tileCollide = false; // Projectile does not collide with tiles
-            Projectile.usesLocalNPCImmunity = true; // Uses local immunity frames
-            Projectile.localNPCHitCooldown = -1; // We set this to -1 to make sure the projectile doesn't hit twice
-            Projectile.DamageType = DamageClass.Melee; // Projectile is a melee projectile
-            Projectile.light = 0.5f;
+            Projectile.width = (int)(Radius * 2f);
+            Projectile.height = (int)(Radius * 2f);
+            Projectile.friendly = true;
+            Projectile.penetrate = -1;
+            Projectile.timeLeft = 8;
+            Projectile.tileCollide = false;
+            Projectile.ignoreWater = true;
+            Projectile.usesLocalNPCImmunity = true;
+            Projectile.localNPCHitCooldown = -1; 
+            Projectile.DamageType = DamageClass.Melee;
         }
-        public override void OnSpawn(IEntitySource source)
-        {
-            angVel = .6f;
-            base.OnSpawn(source);
-        }
+
         public override void AI()
         {
-            Projectile.rotation += angVel * Projectile.direction;
-            Projectile.velocity *= 0.98f;
-            angVel *= 0.98f;
-            Timer++;
-            if (Timer > 80)
+            if (Projectile.localAI[0] == 0f)
             {
-                Projectile.Opacity -= 1 / 20f;
-            } 
-            base.AI();
+                Projectile.localAI[0] = 1f;
+                Burst();
+            }
+            Lighting.AddLight(Projectile.Center, 1f, 0.5f, 0.2f);
         }
+
+        private void Burst()
+        {
+            SoundEngine.PlaySound(SoundID.Item14, Projectile.Center);
+            if (Main.dedServ)
+                return;
+
+            for (int i = 0; i < 40; i++)
+            {
+                Vector2 v = Vector2.UnitX.RotatedBy(MathHelper.TwoPi * i / 40f) * Main.rand.NextFloat(6f, 11f);
+                Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.Torch, v, 0, default, 1.8f);
+                d.noGravity = true;
+            }
+            for (int i = 0; i < 16; i++)
+            {
+                Dust d = Dust.NewDustPerfect(Projectile.Center, DustID.Smoke, Main.rand.NextVector2Circular(4f, 4f) + new Vector2(0f, -1.5f), 100, default, 1.6f);
+                d.noGravity = true;
+            }
+
+            BeholderRayParticles.Flare(Projectile.Center, new Color(255, 210, 160), 380f, 14);
+
+
+            if (UseScreenShockwave)
+                ShockwaveSystem.Start(Projectile.Center, 450f, 20, 0.4f, 0f);
+        }
+
+        public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)
+        {
+            Vector2 closest = Vector2.Clamp(Projectile.Center, targetHitbox.TopLeft(), targetHitbox.BottomRight());
+            return Vector2.DistanceSquared(Projectile.Center, closest) < Radius * Radius;
+        }
+
+        public override void ModifyHitNPC(NPC target, ref NPC.HitModifiers modifiers)
+        {
+            modifiers.HitDirectionOverride = target.Center.X > Projectile.Center.X ? 1 : -1;
+            modifiers.Knockback *= 2.5f;
+        }
+
         public override void OnHitNPC(NPC target, NPC.HitInfo hit, int damageDone)
         {
-            Player player = Main.player[Main.myPlayer];
-            MyPlayer modPlayer = player.GetModPlayer<MyPlayer>();
+            target.AddBuff(BuffID.OnFire, 120);
+        }
 
-            target.AddBuff(BuffID.OnFire, 60);
-            Projectile.damage = (int)(Projectile.damage * 0.9);
-        }
-        public override bool PreDraw(ref Color lightColor)
-        {
-            default(Effects.FireTrail).Draw(Projectile);
-
-            return true;
-        }
-        public override void OnKill(int timeLeft)
-        {
-            for (int i = 0; i < 30; i++)
-            {
-                Dust.NewDust(Projectile.Center, 80, 80, DustID.Torch, Projectile.oldVelocity.X / 3, Projectile.oldVelocity.Y / 3);
-            }
-            base.OnKill(timeLeft);
-        }
-    
+        public override bool PreDraw(ref Color lightColor) => false;
     }
 }

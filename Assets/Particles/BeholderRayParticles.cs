@@ -104,15 +104,12 @@ namespace ReConquest.Assets.Particles
 
         private static float S(float px) => ScaleIsPixels ? px : px / TextureSize;
 
-        // alpha 0 = additive. Dim on purpose: 3 overlapping copies stack into the final brightness.
         private static Color Additive(Color c, float k) => new Color((int)(c.R * k), (int)(c.G * k), (int)(c.B * k), 0);
 
-        // Call once per tick from the projectile. 'dir' is the normalized velocity.
         public static void Bolt(Vector2 center, Vector2 dir, bool jagged, Color color)
         {
             if (Main.dedServ || bolts == null) return;
 
-            // textures point "up"; rotate so the head leads
             float rot = dir.ToRotation() + MathHelper.PiOver2;
 
             if (jagged)
@@ -122,14 +119,12 @@ namespace ReConquest.Assets.Particles
             }
             else
             {
-                // pull the texture back so its bright head sits on the projectile
                 Vector2 pos = center - dir * (BoltHeadOffset * BoltLength);
                 bolts.Create(new ParticleInfo(pos.ToNumerics(), System.Numerics.Vector2.Zero, rot,
                     new Vector2(S(BoltWidth), S(BoltLength)).ToNumerics(), Additive(color, 0.55f), 3));
             }
         }
 
-        // Muzzle flash / impact.
         public static void Flare(Vector2 pos, Color color, float sizeInPixels, int duration)
         {
             if (Main.dedServ || flares == null) return;

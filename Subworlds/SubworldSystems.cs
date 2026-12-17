@@ -168,13 +168,12 @@ namespace ReConquest.Subworlds
                 Spawn(name);
             }
         }
-        // Puts every barrier back to its starting state so the arena can be triggered again.
         public static void ResetAll()
         {
             foreach (TileBarrier b in Barriers)
             {
                 if (!b.Raised || b.Open)
-                    continue;   // not raised right now, nothing to undo
+                    continue;  
 
                 Lower(b);          // removes the tiles and syncs them
                 b.Raised = false;  // so Spawn() is allowed to raise it again

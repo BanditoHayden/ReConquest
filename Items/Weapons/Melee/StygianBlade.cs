@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using Terraria.ID;
 using Terraria.ModLoader;
 using Terraria;
@@ -9,8 +9,12 @@ namespace ReConquest.Items.Weapons.Melee
 {
     public class StygianBlade : ModItem
     {
+        private const int ComboResetTicks = 75;      // not swinging for this long restarts the combo
+
         public int attackType = 0; // keeps track of which attack it is
         public int comboExpireTimer = 0; // we want the attack pattern to reset if the weapon is not used for certain period of time
+        int Counter;
+
         public override void SetStaticDefaults()
         {
             Item.ResearchUnlockCount = 1;
@@ -38,10 +42,17 @@ namespace ReConquest.Items.Weapons.Melee
             Item.shootSpeed = 1;
             Item.reuseDelay = 6;
         }
-        int Counter;
+
+        public override void HoldItem(Player player)
+        {
+            // restart the 3-hit combo if the player stops attacking for a while
+            if (++comboExpireTimer > ComboResetTicks)
+                Counter = 0;
+        }
+
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            float adjustedItemScale = player.GetAdjustedItemScale(Item); // Get the melee scale of the player and item.
+            // attack types in StygianBladeProj: 0 = Swing, 1 = Reverse, 2 = Nova (the slam finisher)
             Counter++;
             if (Counter == 1)
             {
@@ -50,7 +61,6 @@ namespace ReConquest.Items.Weapons.Melee
             if (Counter == 2)
             {
                 attackType = 1;
-                //Counter = 0;
             }
             if (Counter == 3)
             {
@@ -63,6 +73,6 @@ namespace ReConquest.Items.Weapons.Melee
 
             return false;
         }
-      
+
     }
 }

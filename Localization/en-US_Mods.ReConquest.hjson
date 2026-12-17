@@ -281,6 +281,26 @@ Items: {
 		DisplayName: Pain Train
 		Tooltip: ""
 	}
+
+	DevCoat: {
+		DisplayName: Dev Coat
+		Tooltip: ""
+	}
+
+	DevContainer: {
+		DisplayName: Dev Container
+		Tooltip: ""
+	}
+
+	DevCowl: {
+		DisplayName: Dev Cowl
+		Tooltip: ""
+	}
+
+	DevKilt: {
+		DisplayName: Dev Kilt
+		Tooltip: ""
+	}
 }
 
 Tiles.QueenLarva2.MapEntry: Queen Larva2
@@ -379,6 +399,7 @@ Projectiles: {
 	FloralGlob.DisplayName: Floral Glob
 	FloralCloud.DisplayName: Floral Cloud
 	BeholderRay.DisplayName: Beholder Ray
+	StygianNova.DisplayName: Stygian Nova
 }
 
 NPCs: {

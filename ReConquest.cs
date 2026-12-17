@@ -45,6 +45,10 @@ namespace ReConquest
                     if (Main.netMode == NetmodeID.MultiplayerClient)
                         ModContent.GetInstance<ArenaSystem>().ReceiveRemaining(reader);
                     break;
+                case TileBarrierSystem.PacketId:
+                    if (Main.netMode == NetmodeID.MultiplayerClient)
+                        TileBarrierSystem.ReceiveState(reader);
+                    break;
             }
         }
         public override void Load()

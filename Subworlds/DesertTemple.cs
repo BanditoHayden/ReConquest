@@ -34,7 +34,7 @@ namespace ReConquest.Subworlds
                 progress.Set(1f);
             }, 2f),
 
-            StructurePass("Upper",  "Carving the upper temple", "Structures/AncientCity",  173, 20f),
+            StructurePass("Upper",  "Carving the upper temple", "Structures/citytest",  173, 20f),
            
 
             new PassLegacy("Fix Sensors", (progress, _) =>

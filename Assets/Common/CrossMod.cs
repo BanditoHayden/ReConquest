@@ -34,6 +34,7 @@ namespace ReConquest.Assets.Common
 #if DEBUG
             fbi.Call("HotReloadShaders", Mod.Name);
 #endif
+
         }
     }
 }

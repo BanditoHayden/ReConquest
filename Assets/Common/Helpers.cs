@@ -232,7 +232,7 @@ namespace ReConquest.Assets.Common
             protected virtual int TriggerHeight => 1;
 
             protected virtual bool IsActiveHere => SubworldSystem.IsActive<DesertTemple>();
-
+            public Rectangle TriggerArea => new Rectangle(TriggerTile.X, TriggerTile.Y, TriggerWidth, TriggerHeight);
             private bool onTrigger;
 
             public override void PostUpdate()

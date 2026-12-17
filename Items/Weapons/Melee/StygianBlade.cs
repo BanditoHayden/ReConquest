@@ -32,7 +32,7 @@ namespace ReConquest.Items.Weapons.Melee
             Item.noUseGraphic = false;
             Item.UseSound = SoundID.Item1;
             Item.autoReuse = true;
-            Item.damage = 125;
+            Item.damage = 27;
             Item.knockBack = 2f;
             Item.noMelee = true;
             Item.noUseGraphic = true;
@@ -45,14 +45,12 @@ namespace ReConquest.Items.Weapons.Melee
 
         public override void HoldItem(Player player)
         {
-            // restart the 3-hit combo if the player stops attacking for a while
             if (++comboExpireTimer > ComboResetTicks)
                 Counter = 0;
         }
 
         public override bool Shoot(Player player, EntitySource_ItemUse_WithAmmo source, Vector2 position, Vector2 velocity, int type, int damage, float knockback)
         {
-            // attack types in StygianBladeProj: 0 = Swing, 1 = Reverse, 2 = Nova (the slam finisher)
             Counter++;
             if (Counter == 1)
             {

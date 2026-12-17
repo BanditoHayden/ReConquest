@@ -209,17 +209,7 @@ namespace ReConquest.Assets.Common
             if (spawnInfo.numWaves == 0 || spawnPoints == null || spawnPoints.Length == 0)
                 return;
 
-            NPCs.RemoveAll(i =>
-            {
-                if (IsArenaEnemy(i))
-                    return false;
-                NPC n = Main.npc[i];
-                string msg = "[Arena] dropped slot " + i + " type=" + n.type + " name=" + n.FullName + " active=" + n.active + " life=" + n.life + " timeLeft=" + n.timeLeft;
-                Mod.Logger.Info(msg);
-                if (Main.netMode != NetmodeID.Server)
-                    Main.NewText(msg, Color.Yellow);
-                return true;
-            });
+            NPCs.RemoveAll(i => !IsArenaEnemy(i));
 
             if (spawnTimer > 0)
             {
@@ -357,13 +347,7 @@ namespace ReConquest.Assets.Common
                 }
 
                 if (wavesCompleted || timer >= MaxDuration)
-                {
-                    string msg = "[Arena] closing: wavesCompleted=" + wavesCompleted + " timer=" + timer + " wave=" + currentWave + "/" + spawnInfo.numWaves + " queue=" + SpawnQueueIndex + " tracked=" + NPCs.Count;
-                    Mod.Logger.Info(msg);
-                    if (Main.netMode != NetmodeID.Server)
-                        Main.NewText(msg, Color.Yellow);
                     closeArena();
-                }
             }
 
             timer++;

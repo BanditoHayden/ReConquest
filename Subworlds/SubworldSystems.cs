@@ -50,8 +50,8 @@ namespace ReConquest.Subworlds
     public class TempleMessageTrigger : TileTriggerPlayer
     {
         protected override Point TriggerTile => new Point(409, 420);
-        protected override int TriggerWidth => 25;
-        protected override int TriggerHeight => 15;
+        protected override int TriggerWidth => 40;
+        protected override int TriggerHeight => 20;
 
         private static readonly int[][] Waves =
         {
@@ -72,9 +72,9 @@ namespace ReConquest.Subworlds
 
     public class TempleSecondArenaTrigger : TileTriggerPlayer
     {
-        protected override Point TriggerTile => new Point(536, 434);
-        protected override int TriggerWidth => 5;
-        protected override int TriggerHeight => 2;
+        protected override Point TriggerTile => new Point(519, 417);
+        protected override int TriggerWidth => 55;
+        protected override int TriggerHeight => 20;
 
         private static readonly int[][] Waves =
         {
@@ -120,8 +120,8 @@ namespace ReConquest.Subworlds
     public class TempleThirdArenaTrigger : TileTriggerPlayer
     {
         protected override Point TriggerTile => new Point(644, 575);
-        protected override int TriggerWidth => 25;
-        protected override int TriggerHeight => 20;
+        protected override int TriggerWidth => 50;
+        protected override int TriggerHeight => 40;
 
         private static readonly int[][] Waves =
         {
@@ -139,8 +139,8 @@ namespace ReConquest.Subworlds
     public class TempleFourthArenaTrigger : TileTriggerPlayer
     {
         protected override Point TriggerTile => new Point(406, 553);
-        protected override int TriggerWidth => 25;
-        protected override int TriggerHeight => 20;
+        protected override int TriggerWidth => 45;
+        protected override int TriggerHeight => 30;
 
         private static readonly int[][] Waves =
         {
@@ -255,7 +255,7 @@ namespace ReConquest.Subworlds
         {
             Point.Zero,
             new Point(452, 434),
-            new Point(594, 460),
+            new Point(594, 434),
             new Point(659, 594),
             new Point(395, 550)
         };

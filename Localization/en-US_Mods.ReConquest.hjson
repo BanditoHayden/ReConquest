@@ -400,6 +400,10 @@ Projectiles: {
 	FloralCloud.DisplayName: Floral Cloud
 	BeholderRay.DisplayName: Beholder Ray
 	StygianNova.DisplayName: Stygian Nova
+	SigilBolt.DisplayName: Sigil Bolt
+	DarkComet.DisplayName: Dark Comet
+	WaveBeam.DisplayName: Wave Beam
+	WaveBeamBase.DisplayName: Wave Beam Base
 }
 
 NPCs: {
@@ -437,6 +441,7 @@ NPCs: {
 	Deathwall.DisplayName: Deathwall
 	IceHead.DisplayName: Ice Head
 	Beholder.DisplayName: Beholder
+	FinalAnubis.DisplayName: Final Anubis
 }
 
 Buffs: {

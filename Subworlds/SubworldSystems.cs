@@ -13,6 +13,7 @@ using Terraria.ModLoader;
 using static ReConquest.Assets.Common.Helpers;
 using ReConquest.NPCs;
 using ReConquest.NPCs.Bosses.Anubis;
+using ReConquest.NPCs.Bosses.FinalAnubis;
 
 namespace ReConquest.Subworlds
 {
@@ -144,7 +145,7 @@ namespace ReConquest.Subworlds
 
         private static readonly int[][] Waves =
         {
-            new int[] { ModContent.NPCType<Anubis>()}
+            new int[] { ModContent.NPCType<FinalAnubis>()}
         };
 
         protected override void OnStepOn()

@@ -114,4 +114,13 @@ namespace ReConquest.Subworlds
             Main.spriteBatch.Draw(TextureAssets.MagicPixel.Value, bar, Color.Orange);
         }
     }
+    public class DesertTempleMusic : ModSceneEffect
+    {
+        public override int Music => MusicLoader.GetMusicSlot(Mod, "Assets/Music/DesertTemple");
+
+        public override SceneEffectPriority Priority => SceneEffectPriority.BossLow;
+
+        public override bool IsSceneEffectActive(Player player)
+            => SubworldSystem.IsActive<DesertTemple>();
+    }
 }

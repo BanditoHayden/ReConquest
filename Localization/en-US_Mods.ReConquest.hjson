@@ -295,6 +295,11 @@ Biomes: {
 		DisplayName: Post-Eye of Cthulhu
 		TownNPCDialogueName: the Post Eye Biome
 	}
+
+	AnubisBiome: {
+		DisplayName: Ancient City of Thebes
+		TownNPCDialogueName: the Anubis Biome
+	}
 }
 
 Projectiles: {
@@ -373,6 +378,7 @@ Projectiles: {
 	FloralPuddle.DisplayName: Floral Puddle
 	FloralGlob.DisplayName: Floral Glob
 	FloralCloud.DisplayName: Floral Cloud
+	BeholderRay.DisplayName: Beholder Ray
 }
 
 NPCs: {
@@ -409,6 +415,7 @@ NPCs: {
 	Deathstalker.DisplayName: Deathstalker
 	Deathwall.DisplayName: Deathwall
 	IceHead.DisplayName: Ice Head
+	Beholder.DisplayName: Beholder
 }
 
 Buffs: {

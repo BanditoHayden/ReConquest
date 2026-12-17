@@ -340,11 +340,32 @@ namespace ReConquest.Assets.Common
                 UpdateSpawning();
                 AnnounceRemaining();
 
+                if (AllPlayersDead())
+                {
+                    closeArena();
+                    return;
+                }
+
                 if (wavesCompleted || timer >= MaxDuration)
                     closeArena();
             }
 
             timer++;
+        }
+
+        private static bool AllPlayersDead()
+        {
+            bool any = false;
+            for (int i = 0; i < Main.maxPlayers; i++)
+            {
+                Player p = Main.player[i];
+                if (!p.active)
+                    continue;
+                any = true;
+                if (!p.dead)
+                    return false;
+            }
+            return any;
         }
 
         public void closeArena()
@@ -355,6 +376,8 @@ namespace ReConquest.Assets.Common
                 foreach (int i in NPCs)
                 {
                     if (!IsArenaEnemy(i)) continue;
+                    if (Main.npc[i].TryGetGlobalNPC(out ArenaNPC arenaNpc))
+                        arenaNpc.suppressLoot = true;  
                     Main.npc[i].StrikeInstantKill();
                     if (Main.netMode == NetmodeID.Server)
                         NetMessage.SendData(MessageID.SyncNPC, number: i);
@@ -400,6 +423,7 @@ namespace ReConquest.Assets.Common
     public class ArenaNPC : GlobalNPC
     {
         public bool isArenaEnemy;
+        public bool suppressLoot;  
         public override bool InstancePerEntity => true;
         private bool Cloud;
 
@@ -420,7 +444,7 @@ namespace ReConquest.Assets.Common
         {
             isArenaEnemy = bitReader.ReadBit();
         }
-        public override bool PreKill(NPC npc) => !isArenaEnemy;
+        public override bool PreKill(NPC npc) => !suppressLoot;
         public override void PostAI(NPC npc)
         {
             if (!isArenaEnemy || Cloud || Main.dedServ)

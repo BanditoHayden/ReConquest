@@ -20,6 +20,7 @@
 	</ItemGroup>
 	<ItemGroup>
 	  <Folder Include="Assets\Common\Icons\" />
+	  <Folder Include="NPCs\Miniboss\" />
 	</ItemGroup>
 
 	<!-- References -->

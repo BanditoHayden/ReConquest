@@ -10,9 +10,11 @@ namespace ReConquest.Biomes
     {
         public class PostEyeBiome : ModBiome
         {
-            
             public override bool IsBiomeActive(Player player) => false;
-
+        }
+        public class AnubisBiome : ModBiome
+        {
+            public override bool IsBiomeActive(Player player) => false;
         }
     }
 }

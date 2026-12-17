@@ -101,8 +101,20 @@ namespace ReConquest.Subworlds
 
         private static void OnArenaEnded(bool completed)
         {
-            if (completed && SubworldSystem.IsActive<DesertTemple>())
+            if (!SubworldSystem.IsActive<DesertTemple>())
+                return;
+
+            if (completed)
+            {
                 TempleFlags.FirstArenaDone = true;
+                return;
+            }
+
+            // The arena ended without being cleared (everyone died, or it timed out):
+            // let the trigger start it again, and open the gates that locked the player in.
+            TempleFlags.ArenaTriggered = false;
+            if (Main.netMode != NetmodeID.MultiplayerClient)
+                TileBarrierSystem.ResetAll();
         }
     }
     public class TileBarrier
@@ -156,6 +168,23 @@ namespace ReConquest.Subworlds
                 Spawn(name);
             }
         }
+        // Puts every barrier back to its starting state so the arena can be triggered again.
+        public static void ResetAll()
+        {
+            foreach (TileBarrier b in Barriers)
+            {
+                if (!b.Raised || b.Open)
+                    continue;   // not raised right now, nothing to undo
+
+                Lower(b);          // removes the tiles and syncs them
+                b.Raised = false;  // so Spawn() is allowed to raise it again
+                b.Open = false;
+
+                if (b.StartRaised)
+                    Raise(b);      // permanent barriers go straight back up
+            }
+        }
+
         public static void Spawn(string name)
         {
             foreach (TileBarrier b in Barriers)

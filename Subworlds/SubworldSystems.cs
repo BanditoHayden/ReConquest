@@ -12,7 +12,6 @@ using Terraria.ID;
 using Terraria.ModLoader;
 using static ReConquest.Assets.Common.Helpers;
 using ReConquest.NPCs;
-using ReConquest.NPCs.Bosses.Anubis;
 using ReConquest.NPCs.Bosses.FinalAnubis;
 
 namespace ReConquest.Subworlds

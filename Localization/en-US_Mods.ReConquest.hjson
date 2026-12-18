@@ -404,6 +404,10 @@ Projectiles: {
 	DarkComet.DisplayName: Dark Comet
 	WaveBeam.DisplayName: Wave Beam
 	WaveBeamBase.DisplayName: Wave Beam Base
+	GiantSphere.DisplayName: Giant Sphere
+	SolarBurst.DisplayName: Solar Burst
+	AnkhStar.DisplayName: Ankh Star
+	EyeBeam.DisplayName: Eye Beam
 }
 
 NPCs: {

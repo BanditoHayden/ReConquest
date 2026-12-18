@@ -16,6 +16,7 @@
 
 Open Source Mods
 Mod Of Redemption (halmska) - Various fixes for subworlds - https://github.com/Hallam9K/RedemptionAlpha/tree/0adf7092d883be641e0ea2482f5f4aa2b2a51d60
+// Photonic0 - Applying shaders to display names - not implemented but was in original mod
 Particle Library (SnowyStarfall) - Particles - https://github.com/SnowyStarfall/ParticleLibrary/tree/main
 Bangarang (Stormytuna) - Boomerang Projectiles 
 The Stars Above (Paper Luigi) - Vertex Strips

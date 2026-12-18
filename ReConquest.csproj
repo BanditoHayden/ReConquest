@@ -8,6 +8,15 @@
 	  <TargetFramework>net10.0</TargetFramework>
 	</PropertyGroup>
 	<ItemGroup>
+	  <AdditionalFiles Remove="Assets\Common\Icons\**" />
+	  <Compile Remove="Assets\Common\Icons\**" />
+	  <EmbeddedResource Remove="Assets\Common\Icons\**" />
+	  <None Remove="Assets\Common\Icons\**" />
+	</ItemGroup>
+	<ItemGroup>
+		<Reference Include="Daybreak">
+		  <HintPath>lib\Daybreak.dll</HintPath>
+		</Reference>
 		<Reference Include="ParticleLibrary">
 		  <HintPath>lib\ParticleLibrary.dll</HintPath>
 		</Reference>
@@ -19,7 +28,6 @@
 		</Reference>
 	</ItemGroup>
 	<ItemGroup>
-	  <Folder Include="Assets\Common\Icons\" />
 	  <Folder Include="NPCs\Miniboss\" />
 	</ItemGroup>
 

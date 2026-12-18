@@ -482,8 +482,6 @@ else if (CurrentAttack == AttackType.Nova)
             BeholderRayParticles.Flare(Projectile.Center, new Color(255, 210, 160), 380f, 14);
 
 
-            if (UseScreenShockwave)
-                ShockwaveSystem.Start(Projectile.Center, 450f, 20, 0.4f, 0f);
         }
 
         public override bool? Colliding(Rectangle projHitbox, Rectangle targetHitbox)

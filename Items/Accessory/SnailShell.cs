@@ -20,7 +20,7 @@ namespace ReConquest.Items.Accessory
         {
             Item.accessory = true;
             Item.value = Item.sellPrice(0, 2, 0, 0);
-            Item.rare = 2;
+            Item.rare = ItemRarityID.Green;
             CreativeItemSacrificesCatalog.Instance.SacrificeCountNeededByItemId[Type] = 1;
 
         }

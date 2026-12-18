@@ -7,16 +7,11 @@ using ParticleLibrary.Utilities;
 using Terraria;
 using Terraria.ModLoader;
 
-// Textures (128x128, black background = additive only), all in ReConquest/Assets/Textures/:
-//   trace_01.png  -> normal ray bolt
-//   trace_04.png  -> Disintegrate ray (jagged)
-//   flare_01.png  -> muzzle flash + impact
 
 namespace ReConquest.Assets.Particles
 {
     internal static class RayFade
     {
-        // smooth in/out so short-lived particles blend into a streak instead of popping
         public static void Apply(ref ParticleInfo info, float inFrac, float outFrac)
         {
             float life = info.Time / (float)info.Duration;   // 1 -> 0
@@ -63,22 +58,17 @@ namespace ReConquest.Assets.Particles
         {
             float age = 1f - info.Time / (float)info.Duration;
             RayFade.Apply(ref info, 0.15f, 0.7f);
-            info.Scale = info.InitialScale * MathHelper.Lerp(0.5f, 1.1f, age);   // pops outward
+            info.Scale = info.InitialScale * MathHelper.Lerp(0.5f, 1.1f, age);   
             info.Time--;
         }
     }
 
     public class BeholderRayParticles : ModSystem
     {
-        // Same switch as the other particle systems: set false if sizes come out wrong.
         private const bool ScaleIsPixels = true;
         private const float TextureSize = 128f;
-
-        // size of the whole texture square (the visible streak is a fraction of this)
         private const float BoltWidth = 110f, BoltLength = 150f;
         private const float LightningWidth = 160f, LightningLength = 200f;
-
-        // how far ahead of the texture center the bright head sits, as a fraction of its length
         private const float BoltHeadOffset = 0.17f;
 
         private static ParticleBuffer<RayBoltBehavior> bolts;

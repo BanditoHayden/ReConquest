@@ -34,7 +34,7 @@ namespace ReConquest.Projectiles.Ranged
             Projectile.penetrate = 1;
             Projectile.timeLeft = 300;
             Projectile.alpha = 255;
-            Projectile.aiStyle = 1;
+            Projectile.aiStyle = ProjAIStyleID.Arrow;
             Projectile.light = 0.3f;
             Projectile.extraUpdates = 1;
             Projectile.ignoreWater = true;

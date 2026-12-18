@@ -19,7 +19,7 @@ namespace ReConquest.NPCs
         {
             // DisplayName.SetDefault("Ice Head");
             Main.npcFrameCount[NPC.type] = 5;
-            NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers
             {
                 Velocity = 1f,
                 Direction = -1
@@ -46,7 +46,7 @@ namespace ReConquest.NPCs
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.knockBackResist = 0.65f;
-            NPC.aiStyle = 16;
+            NPC.aiStyle = NPCAIStyleID.Piranha;
             NPC.noGravity = true;
             NPC.npcSlots = 0;
             AIType = NPCID.CorruptGoldfish;

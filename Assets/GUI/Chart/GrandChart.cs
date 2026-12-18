@@ -30,7 +30,6 @@ namespace ReConquest.Assets.GUI.Chart
             uiElmt.Width.Set(width, 0f);
             uiElmt.Height.Set(height, 0f);
         }
-        private Vector2 offset;
 
         public override void OnInitialize()
         {

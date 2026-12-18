@@ -23,7 +23,7 @@ public class Reflector : ModItem
         Item.width = 19;
         Item.height = 19;
         // Item.rare = ModContent.RarityType<ReConquest.Assets.Common.ArtifactRarity>();
-        Item.rare = 1;
+        Item.rare = ItemRarityID.Blue;
         Item.damage = 193;
         Item.DamageType = DamageClass.Melee;
         Item.knockBack = 5;

@@ -23,7 +23,7 @@ namespace ReConquest.Items.Weapons.Ranged
             Item.width = 44;
             Item.height = 32;
             Item.scale = 0.8f;
-            Item.rare = 7;
+            Item.rare = ItemRarityID.Lime;
             Item.value = Item.buyPrice(gold: 2);
             Item.noMelee = true;
             // Use Properties

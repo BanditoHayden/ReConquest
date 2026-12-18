@@ -26,7 +26,7 @@ namespace ReConquest.Items.Weapons.Magic
             Item.height = 30;
             Item.value = Item.sellPrice(gold: 3);
             Item.noMelee = true;
-            Item.rare = 4;
+            Item.rare = ItemRarityID.LightRed;
             // Use Properties
             Item.useTime = 45;
             Item.useAnimation = 45;

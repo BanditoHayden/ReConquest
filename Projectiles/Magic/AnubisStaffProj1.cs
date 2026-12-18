@@ -25,7 +25,7 @@ namespace ReConquest.Projectiles.Magic
         {
             Projectile.width = 42;
             Projectile.height = 10;
-            Projectile.aiStyle = 1;
+            Projectile.aiStyle = ProjAIStyleID.Arrow;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Magic;
             Projectile.penetrate = 1;

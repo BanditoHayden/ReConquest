@@ -28,7 +28,7 @@ namespace ReConquest.Items.Weapons.Melee
             Item.value = Item.buyPrice(gold: 1);
             Item.noMelee = true;
             // Use Properties
-            Item.rare = 4;
+            Item.rare = ItemRarityID.LightRed;
             Item.useTime = 25;
             Item.useAnimation = 25;
             Item.useStyle = ItemUseStyleID.Shoot;

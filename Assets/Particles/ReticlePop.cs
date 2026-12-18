@@ -45,7 +45,6 @@ namespace ReConquest.Assets.Particles
                 if (Main.dedServ || buffer == null) return;
 
                 Vector2 center = npc.Center;
-                // float r = Math.Max(npc.width, npc.height) * 0.5f + 10f;
                 const float r = 36f;
                 float rot = Main.rand.NextFloat(MathHelper.TwoPi);
 
@@ -53,21 +52,18 @@ namespace ReConquest.Assets.Particles
                 Color pale = new Color(255, 200, 180, 0);
                 Color shard = new Color(255, 120, 100, 0);
 
-                // main ring
                 for (int i = 0; i < 24; i++)
                 {
                     Vector2 dir = (i * MathHelper.TwoPi / 24f).ToRotationVector2();
                     Spawn(center + dir * r * 0.6f, dir * r * 0.15f, 0f, new Vector2(14f), red);
                 }
 
-                // trailing inner ring
                 for (int i = 0; i < 16; i++)
                 {
                     Vector2 dir = (i * MathHelper.TwoPi / 16f).ToRotationVector2();
                     Spawn(center + dir * r * 0.3f, dir * r * 0.09f, 0f, new Vector2(9f), pale);
                 }
 
-                // four reticle ticks, stretched along their travel direction
                 for (int i = 0; i < 4; i++)
                 {
                     float a = rot + i * MathHelper.PiOver2;
@@ -75,7 +71,6 @@ namespace ReConquest.Assets.Particles
                     Spawn(center + dir * r * 0.9f, dir * r * 0.2f, a, new Vector2(30f, 6f), red);
                 }
 
-                // shards
                 for (int i = 0; i < 6; i++)
                 {
                     float a = Main.rand.NextFloat(MathHelper.TwoPi);

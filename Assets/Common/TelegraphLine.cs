@@ -4,6 +4,7 @@ using System;
 using System.Collections.Generic;
 using Terraria;
 using Terraria.GameContent;
+using Terraria.ID;
 using Terraria.ModLoader;
 
 namespace ReConquest.Assets.Common
@@ -118,7 +119,7 @@ namespace ReConquest.Assets.Common
 
             Texture2D px = TextureAssets.MagicPixel.Value;
             Rectangle src = new Rectangle(0, 0, 1, 1);
-            Texture2D glow = TextureAssets.Extra[98].Value;
+            Texture2D glow = TextureAssets.Extra[ExtrasID.SharpTears].Value;
 
             foreach (var line in lines)
             {

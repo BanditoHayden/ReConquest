@@ -23,7 +23,7 @@ namespace ReConquest.Projectiles.Hostile
             Projectile.hostile = true;
             Projectile.penetrate = 2;
             Projectile.timeLeft = 400;
-            Projectile.aiStyle = 1;
+            Projectile.aiStyle = ProjAIStyleID.Arrow;
             AIType = ProjectileID.WoodenArrowFriendly;
 
         }

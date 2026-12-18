@@ -20,7 +20,7 @@ namespace ReConquest.Items.Weapons.Ranged
             // Common Properties
             Item.width = 30;
             Item.height = 30;
-            Item.rare = 1;
+            Item.rare = ItemRarityID.Blue;
             Item.value = Item.buyPrice(silver: 1);
             Item.noMelee = true;
             // Use Properties

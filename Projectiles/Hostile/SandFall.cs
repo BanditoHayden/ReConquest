@@ -20,7 +20,7 @@ namespace ReConquest.Projectiles.Hostile
             Projectile.hostile = true;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 240;
-            Projectile.aiStyle = 1;
+            Projectile.aiStyle = ProjAIStyleID.Arrow;
         }
         public override void AI()
         {

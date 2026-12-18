@@ -6,6 +6,7 @@ using System.Threading.Tasks;
 using Terraria.GameContent.Creative;
 using Terraria;
 using Terraria.ModLoader;
+using Terraria.ID;
 
 namespace ReConquest.Items.Accessory
 {
@@ -21,7 +22,7 @@ namespace ReConquest.Items.Accessory
         {
             Item.accessory = true;
             Item.value = Item.sellPrice(0, 10, 0, 0);
-            Item.rare = 4;
+            Item.rare = ItemRarityID.LightRed;
         }
 
         public override void UpdateAccessory(Player player, bool hideVisual)

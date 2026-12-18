@@ -28,7 +28,7 @@ namespace ReConquest.Items.Weapons.Melee
             // Common Properties
             Item.width = 30;
             Item.height = 30;
-            Item.rare = 2;
+            Item.rare = ItemRarityID.Green;
             Item.value = Item.buyPrice(silver: 12);
             Item.noMelee = true;
             // Use Properties
@@ -49,7 +49,6 @@ namespace ReConquest.Items.Weapons.Melee
             Item.shootSpeed = 1f;
         }
 
-        int fired;
        
         public override bool CanUseItem(Player player)
         {

@@ -32,7 +32,7 @@ namespace ReConquest.Items.Weapons.Magic
             Item.height = 22;
             Item.value = 1000;
             Item.noMelee = true;
-            Item.rare = 6;
+            Item.rare = ItemRarityID.LightPurple;
             Item.mana = 15;
             Item.useTime = 15;
             Item.useAnimation = 20;

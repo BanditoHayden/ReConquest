@@ -45,7 +45,6 @@ public class StellarRemnantProjectile : ModProjectile
         base.OnHitNPC(target, hit, damage);
     }
 
-    float vel;
     bool tooCloseForComfort = false;
     public override void AI()
     {

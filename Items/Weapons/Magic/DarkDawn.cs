@@ -37,9 +37,7 @@ namespace ReConquest.Items.Weapons.Magic {
         private int frameY; // this is for PreDrawInWorld below
         private float shaderLerp; // shader's "jumping" parameter
         private float shaderDistIntensity; // intensity of the distortion
-        private float shaderFBIntensity; // intensity of the flashlight
         private float  localShaderFBlerp;
-        private float intensityFBfix;
         private float shaderSqt; // squared components value
         private double storedTime;
         private bool timeIsStored;
@@ -50,7 +48,6 @@ namespace ReConquest.Items.Weapons.Magic {
             DarkDawnDamage = this.GetLocalization(nameof(DarkDawnDamage)); // localisation stuff for .hjson file prop
             Item.ResearchUnlockCount = 1;
         }
-        Item DarkDawnItem; // localisation stuff for .hjson file prop
         public override void ModifyTooltips(List<TooltipLine> tooltips) {
 			foreach (TooltipLine line2 in tooltips) {
                 TooltipLine line = tooltips.FirstOrDefault(x => x.Mod == "Terraria" && x.Name == "Damage");
@@ -125,7 +122,7 @@ namespace ReConquest.Items.Weapons.Magic {
                         player.statLife -= 1;
                         if (player.statLife <= 0) {
 
-                            player.KillMe(PlayerDeathReason.ByCustomReason(DarkDawnDeathMessage.Format()), 9999, 0);
+                            player.KillMe(PlayerDeathReason.ByCustomReason(NetworkText.FromKey(DarkDawnDeathMessage.Key, player.name)), 9999, 0);
                             SoundEngine.PlaySound(hahaha);
                         }
                     }

@@ -11,7 +11,6 @@ using Terraria.ModLoader.Utilities;
 using Terraria.Localization;
 using Microsoft.Xna.Framework;
 using Microsoft.Xna.Framework.Graphics;
-using System;
 using Terraria.Audio;
 using Terraria.DataStructures;
 using Terraria.GameContent;

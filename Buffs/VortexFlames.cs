@@ -10,7 +10,6 @@ namespace ReConquest.Buffs;
 // See ExampleLifeRegenDebuffPlayer.UpdateBadLifeRegen at the end of the file for more information
 public class VortexFlames : ModBuff
 {
-    int stacks = 0;
     public override void SetStaticDefaults()
     {
         //DisplayName.SetDefault("Vortex Flames"); // Buff display name

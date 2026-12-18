@@ -25,7 +25,7 @@ namespace ReConquest.Items.Weapons.Ranged
             Item.width = 30;
             Item.height = 30;
             //Item.rare = ItemRarityID.Master;
-            Item.rare = 2;
+            Item.rare = ItemRarityID.Green;
             Item.value = Item.sellPrice(gold: 12);
             Item.noMelee = true;
             // Use Properties

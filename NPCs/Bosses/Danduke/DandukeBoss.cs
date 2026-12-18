@@ -81,9 +81,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
         }
         private bool stage2;
 
-        private TelegraphLine seedTelegraph;
       
-        private Vector2 seedDir;
         
         public override void AI()
         {
@@ -121,12 +119,7 @@ namespace ReConquest.NPCs.Bosses.Danduke
 
             }
 
-            switch (AI_State)
-            {
-
-               
-
-            }
+            
             if (AI_State != (float)ActionState.Attack6 && NPC.Center.Distance(player.Center) > 500)
             {
                 Terraria.Dust.NewDust(NPC.position, 30, 38, DustID.AncientLight, 0, 0, 0, Color.White);

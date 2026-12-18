@@ -32,7 +32,6 @@ public class ShadowBoltV : ModNPC
         NPCID.Sets.TrailingMode[NPC.type] = 0;
     }
 
-    bool did = false;
 
     Vector2 vel = Vector2.Zero;
 

@@ -56,7 +56,7 @@ namespace ReConquest.Projectiles.Summoner
             return false;
         }
 
-        public NPC? FindClosestNPC(float maxDetectDistance = 675)
+        public NPC FindClosestNPC(float maxDetectDistance = 675)
         {
             NPC closestNPC = null;
 

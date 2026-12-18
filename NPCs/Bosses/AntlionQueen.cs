@@ -31,7 +31,7 @@ namespace ReConquest.NPCs.Bosses
             {
                 NPCID.Sets.BossBestiaryPriority.Add(Type);
                 Main.npcFrameCount[Type] = 4;
-                NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers(0)
+                NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers
                 {
                     PortraitScale = 1f, // Portrait refers to the full picture when clicking on the icon in the bestiary
                     PortraitPositionYOverride = 0f,
@@ -386,8 +386,10 @@ namespace ReConquest.NPCs.Bosses
             npcLoot.Add(ItemDropRule.Common(ModContent.ItemType<QueenTrophyItem>(), 10));
             npcLoot.Add(ItemDropRule.OneFromOptions(1, ModContent.ItemType<GloriousScepter>(), ModContent.ItemType<GloriousLauncher>(), ModContent.ItemType<GloriousSpear>()));
         }
-        public override void BossLoot(ref string name, ref int potionType) => potionType = ItemID.GreaterHealingPotion;
-
+        public override void BossLoot(ref int potionType)
+        {
+            potionType = ItemID.GreaterHealingPotion;
+        }
 
 
 

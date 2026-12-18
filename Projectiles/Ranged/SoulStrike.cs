@@ -162,7 +162,7 @@ namespace ReConquest.Projectiles.Ranged
             int damage = Projectile.damage;
             float knockback = Projectile.knockBack;
 
-            if (ammo != null && ammo.shoot > 0)
+            if (ammo != null && ammo.shoot > ProjectileID.None)
             {
                 arrowType = ammo.shoot;
                 damage += (int)owner.GetTotalDamage(DamageClass.Ranged).ApplyTo(ammo.damage);

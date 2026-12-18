@@ -53,8 +53,7 @@ namespace ReConquest.Projectiles.Melee
             {
                 Projectile.spriteDirection *= -1;
                 Projectile.timeLeft = 31;
-                var n = 150;
-                var i = DateTime.Now.Millisecond;
+                var i = DateTime.Now.Millisecond; // what?
 
                 hSCool = 5;
             }

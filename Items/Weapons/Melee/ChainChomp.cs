@@ -29,7 +29,7 @@ namespace ReConquest.Items.Weapons.Melee
             Item.height = 30;
             Item.value = 10000;
             Item.noMelee = true;
-            Item.rare = 6;
+            Item.rare = ItemRarityID.LightPurple;
             Item.useTime = 15;
             Item.useAnimation = 0;
             Item.useStyle = ItemUseStyleID.Shoot;

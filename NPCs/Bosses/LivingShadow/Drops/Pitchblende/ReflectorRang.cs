@@ -105,8 +105,7 @@ public class ReflectorRang : ModProjectile
         if (hit.IndexOf(closeNPC) == 0 || hit.IndexOf(closeNPC) == 1) closeNPC = null;
     }
 
-    int dustType = DustID.Wraith;
-    float dustScale = 2f;
+    
 
     public override void AI()
     {

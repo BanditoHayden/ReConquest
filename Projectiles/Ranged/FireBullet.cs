@@ -26,7 +26,7 @@ namespace ReConquest.Projectiles.Ranged
         {
             Projectile.width = 6;
             Projectile.height = 6;
-            Projectile.aiStyle = 1;
+            Projectile.aiStyle = ProjAIStyleID.Arrow;
             Projectile.friendly = true;
             Projectile.DamageType = DamageClass.Ranged;
             Projectile.penetrate = 2;

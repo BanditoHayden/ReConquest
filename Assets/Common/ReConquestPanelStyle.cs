@@ -22,8 +22,6 @@ namespace ReConquest.Assets.Common
 
         private sealed class EyeIcon : UIImage
         {
-            private float hover;
-
             public EyeIcon() : base(TextureAssets.MagicPixel.Value)
             {
                 OverrideSamplerState = SamplerState.PointClamp;
@@ -35,18 +33,16 @@ namespace ReConquest.Assets.Common
                 Texture2D texture = eyeAsset.Value;
 
                 CalculatedStyle dims = GetDimensions();
-                bool hovered = Parent != null && Parent.IsMouseHovering;
-                hover = MathHelper.Lerp(hover, hovered ? 1f : 0f, 0.15f);
 
                 float time = Main.GlobalTimeWrappedHourly;
                 float fit = Math.Min(dims.Width, dims.Height) / texture.Width;
-                float scale = fit * (1f + 0.12f * hover + 0.03f * MathF.Sin(time * 2f));
-                float rotation = time * (0.25f + 0.5f * hover);
+                float scale = fit * (1f + 0.03f * MathF.Sin(time * 2f));
+                float rotation = time * 0.25f;
 
                 Vector2 center = dims.Center();
                 Vector2 origin = texture.Size() / 2f;
 
-                spriteBatch.Draw(texture, center, null, GoldAdditive * (0.35f + 0.45f * hover), -rotation * 0.7f, origin, scale * 1.18f, SpriteEffects.None, 0f);
+                spriteBatch.Draw(texture, center, null, GoldAdditive * 0.35f, -rotation * 0.7f, origin, scale * 1.18f, SpriteEffects.None, 0f);
                 spriteBatch.Draw(texture, center, null, Color.White, rotation, origin, scale, SpriteEffects.None, 0f);
             }
         }

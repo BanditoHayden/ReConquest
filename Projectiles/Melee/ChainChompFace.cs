@@ -32,7 +32,7 @@ namespace ReConquest.Projectiles.Melee
             Projectile.ignoreWater = true;
             Projectile.usesLocalNPCImmunity = true;
             Projectile.localNPCHitCooldown = 30;
-			Projectile.aiStyle = 15;
+			Projectile.aiStyle = ProjAIStyleID.Flail;
 		}
 		bool hit = false, thrown = false;
 

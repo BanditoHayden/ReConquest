@@ -71,7 +71,7 @@ namespace ReConquest.NPCs
             NPC.HitSound = SoundID.NPCHit1;
             NPC.DeathSound = SoundID.NPCDeath1;
             NPC.knockBackResist = 0.3f;
-            NPC.aiStyle = 3;
+            NPC.aiStyle = NPCAIStyleID.Fighter;
             NPC.value = 100f;
             AIType = NPCID.ZombieMushroom;     
             AnimationType = NPCID.ZombieMushroom;

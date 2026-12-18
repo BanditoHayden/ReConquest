@@ -100,7 +100,7 @@ public class LivingShadow : ModNPC
     //    NPCID.Sets.SpecificDebuffImmunity.Add(Type, debuffData);
 
         // Influences how the NPC looks in the Bestiary
-        NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers(0)
+        NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers
         {
             CustomTexturePath = "ReConquest/Assets/Textures/Bestiary/LivingShadow_Portrait",
             PortraitScale = 0.6f, // Portrait refers to the full picture when clicking on the icon in the bestiary
@@ -177,13 +177,10 @@ public class LivingShadow : ModNPC
         LeadingConditionRule notExpertRule = new LeadingConditionRule(new Conditions.NotExpert());
     }
 
-    public override void BossLoot(ref string name, ref int potionType)
+    public override void BossLoot(ref int potionType)
     {
         potionType = ItemID.SuperHealingPotion;
-        // Here you'd want to change the potion type that drops when the boss is defeated. Because this boss is early pre-hardmode, we keep it unchanged
-        // (Lesser Healing Potion). If you wanted to change it, simply write "potionType = ItemID.HealingPotion;" or any other potion type
     }
-
     public override bool CanHitPlayer(Player target, ref int cooldownSlot)
     {
         cooldownSlot = ImmunityCooldownID.Bosses; // use the boss immunity cooldown counter, to prevent ignoring boss attacks by taking damage from other sources
@@ -288,7 +285,6 @@ public class LivingShadow : ModNPC
             distance = 200 + (200 * ((NPC.life * 1.0f) / NPC.lifeMax));
         }
 
-        int ooga = 1;
         if (player.dead)
         {
             // If the targeted player is dead, flee

@@ -18,7 +18,7 @@ namespace ReConquest.Items.Consumable
         {
             Item.width = 16;
             Item.height = 16;
-            Item.rare = 5;
+            Item.rare = ItemRarityID.Pink;
             Item.maxStack = 1;
             Item.useTime = 40;
             Item.useAnimation = 40;

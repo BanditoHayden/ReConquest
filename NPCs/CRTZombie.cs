@@ -28,11 +28,10 @@ namespace ReConquest.NPCs
         public override void SetStaticDefaults()
         {
             Main.npcFrameCount[Type] = Main.npcFrameCount[NPCID.Zombie];
-            NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers(0)
+            NPCID.Sets.NPCBestiaryDrawModifiers drawModifiers = new NPCID.Sets.NPCBestiaryDrawModifiers()
             {
                 Velocity = 1f,
                 Direction = -1
-
             };
             NPCID.Sets.NPCBestiaryDrawOffset.Add(Type, drawModifiers);
         }
@@ -57,7 +56,7 @@ namespace ReConquest.NPCs
             NPC.knockBackResist = 0f;
             AIType = NPCID.Zombie;
             AnimationType = NPCID.Zombie;
-            NPC.aiStyle = 3;
+            NPC.aiStyle = NPCAIStyleID.Fighter;
         }
         public override float SpawnChance(NPCSpawnInfo spawnInfo)
         {

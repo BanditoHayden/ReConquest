@@ -22,7 +22,7 @@ namespace ReConquest.Projectiles.Hostile
             Projectile.scale = 2;
             Projectile.penetrate = -1;
             Projectile.timeLeft = 240;
-            Projectile.aiStyle = 1;
+            Projectile.aiStyle = ProjAIStyleID.Arrow;
         }
         public override bool OnTileCollide(Vector2 oldVelocity)
         {

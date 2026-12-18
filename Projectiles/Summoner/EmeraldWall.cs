@@ -35,7 +35,6 @@ namespace ReConquest.Projectiles.Summoner
         }
 
         private int timer = 0;
-        private int killTimer = 0;
         public override void AI()
         {
             Player player = Main.player[Projectile.owner];
@@ -99,7 +98,7 @@ namespace ReConquest.Projectiles.Summoner
             return false;
         }
 
-        public NPC? FindClosestNPC(float maxDetectDistance = 675)
+        public NPC FindClosestNPC(float maxDetectDistance = 675)
         {
             NPC closestNPC = null;
 

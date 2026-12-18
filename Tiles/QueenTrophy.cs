@@ -26,7 +26,7 @@ namespace ReConquest.Tiles
             TileObjectData.addTile(Type);
 
             AddMapEntry(new Color(120, 85, 60), Language.GetText("MapObject.Trophy"));
-            DustType = 7;
+            DustType = DustID.WoodFurniture;
         }
 
         public override void KillMultiTile(int i, int j, int frameX, int frameY)

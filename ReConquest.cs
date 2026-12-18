@@ -57,24 +57,21 @@ namespace ReConquest
 
             if (Main.netMode != NetmodeID.Server)
             {
-                Ref<Effect> darkDawnRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/DarkDawnSS", AssetRequestMode.ImmediateLoad).Value);
-                Filters.Scene["FlashLight"] = new Filter(new ScreenShaderData(darkDawnRef, "DarkDawnSSfl"), EffectPriority.VeryHigh);
+                Asset<Effect> darkDawn = ModContent.Request<Effect>("ReConquest/Assets/Shaders/DarkDawnSS", AssetRequestMode.AsyncLoad);
+                Filters.Scene["FlashLight"] = new Filter(new ScreenShaderData(darkDawn, "DarkDawnSSfl"), EffectPriority.VeryHigh);
                 Filters.Scene["FlashLight"].Load();
 
-                Filters.Scene["Distortion"] = new Filter(new ScreenShaderData(darkDawnRef, "DarkDawnSSdist"), EffectPriority.VeryHigh);
+                Filters.Scene["Distortion"] = new Filter(new ScreenShaderData(darkDawn, "DarkDawnSSdist"), EffectPriority.VeryHigh);
                 Filters.Scene["Distortion"].Load();
 
-                Ref<Effect> blurRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/GaussianBlur", AssetRequestMode.ImmediateLoad).Value); 
-                Filters.Scene["GaussianBlur"] = new Filter(new ScreenShaderData(blurRef, "Test"), EffectPriority.High);
+                Asset<Effect> blur = ModContent.Request<Effect>("ReConquest/Assets/Shaders/GaussianBlur", AssetRequestMode.AsyncLoad);
+                Filters.Scene["GaussianBlur"] = new Filter(new ScreenShaderData(blur, "Test"), EffectPriority.High);
                 Filters.Scene["GaussianBlur"].Load();
 
-                Ref<Effect> screenRef = new Ref<Effect>(ModContent.Request<Effect>("ReConquest/Assets/Shaders/ShockwaveEffect", AssetRequestMode.ImmediateLoad).Value);
-                Filters.Scene["Shockwave"] = new Filter(new ScreenShaderData(screenRef, "Shockwave"), EffectPriority.VeryHigh);
+                Asset<Effect> shockwave = ModContent.Request<Effect>("ReConquest/Assets/Shaders/ShockwaveEffect", AssetRequestMode.AsyncLoad);
+                Filters.Scene["Shockwave"] = new Filter(new ScreenShaderData(shockwave, "Shockwave"), EffectPriority.VeryHigh);
                 Filters.Scene["Shockwave"].Load();
-
-
             }
         }
-       
     }
 }
